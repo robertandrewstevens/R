@@ -1,0 +1,178 @@
+https://en.wikipedia.org/wiki/Golden-section_search
+
+Golden-section search
+
+From Wikipedia, the free encyclopedia
+
+Diagram of a golden-section search
+488px-GoldenSectionSearch.png
+
+The golden-section search is a technique for finding the extremum (minimum or maximum) of a strictly unimodal function by successively narrowing the range of values inside which the extremum is known to exist. The technique derives its name from the fact that the algorithm maintains the function values for triples of points whose distances form a golden ratio. The algorithm is the limit of Fibonacci search (also described below) for a large number of function evaluations. Fibonacci search and golden-section search were discovered by Kiefer (1953) (see also Avriel and Wilde (1966)).
+
+Contents 
+1.0	Basic idea
+2.0	Probe point selection
+3.0	Termination condition
+4.0	Algorithm
+4.1	Iterative algorithm
+4.2	Recursive algorithm
+5.0	Fibonacci search
+6.0	See also
+7.0	References
+
+## 1.0 Basic idea
+
+The discussion here is posed in terms of searching for a minimum (searching for a maximum is similar) of a unimodal function. Unlike finding a zero, where two function evaluations with opposite sign are sufficient to bracket a root, when searching for a minimum, three values are necessary. The golden-section search is an efficient way to reduce progressively the interval locating the minimum. The key is to observe that regardless of how many points have been evaluated, the minimum lies within the interval defined by the two points adjacent to the point with the least value so far evaluated.
+
+The diagram above illustrates a single step in the technique for finding a minimum. The functional values of {\displaystyle f(x)} f(x) are on the vertical axis, and the horizontal axis is the x parameter. The value of {\displaystyle f(x)} f(x) has already been evaluated at the three points: {\displaystyle x_{1}} x_{1}, {\displaystyle x_{2}} x_{2}, and {\displaystyle x_{3}} x_{3}. Since {\displaystyle f_{2}} f_{2} is smaller than either {\displaystyle f_{1}} f_{1} or {\displaystyle f_{3}} f_{3}, it is clear that a minimum lies inside the interval from {\displaystyle x_{1}} x_{1} to {\displaystyle x_{3}} x_{3}.
+
+The next step in the minimization process is to "probe" the function by evaluating it at a new value of x, namely {\displaystyle x_{4}} x_{4}. It is most efficient to choose {\displaystyle x_{4}} x_{4} somewhere inside the largest interval, i.e. between {\displaystyle x_{2}} x_{2} and {\displaystyle x_{3}} x_{3}. From the diagram, it is clear that if the function yields {\displaystyle f_{4a}} f_{{4a}}, then a minimum lies between {\displaystyle x_{1}} x_{1} and {\displaystyle x_{4}} x_{4}, and the new triplet of points will be {\displaystyle x_{1}} x_{1}, {\displaystyle x_{2}} x_{2}, and {\displaystyle x_{4}} x_{4}. However, if the function yields the value {\displaystyle f_{4b}} f_{{4b}}, then a minimum lies between {\displaystyle x_{2}} x_{2} and {\displaystyle x_{3}} x_{3}, and the new triplet of points will be {\displaystyle x_{2}} x_{2}, {\displaystyle x_{4}} x_{4}, and {\displaystyle x_{3}} x_{3}. Thus, in either case, we can construct a new narrower search interval that is guaranteed to contain the function's minimum.
+
+## 2.0 Probe point selection
+
+From the diagram above, it is seen that the new search interval will be either between {\displaystyle x_{1}} x_{1} and {\displaystyle x_{4}} x_{4} with a length of a + c, or between {\displaystyle x_{2}} x_{2} and {\displaystyle x_{3}} x_{3} with a length of b. The golden-section search requires that these intervals be equal. If they are not, a run of "bad luck" could lead to the wider interval being used many times, thus slowing down the rate of convergence. To ensure that b = a + c, the algorithm should choose {\displaystyle x_{4}=x_{1}+(x_{3}-x_{2})} {\displaystyle x_{4}=x_{1}+(x_{3}-x_{2})}.
+
+However, there still remains the question of where {\displaystyle x_{2}} x_{2} should be placed in relation to {\displaystyle x_{1}} x_{1} and {\displaystyle x_{3}} x_{3}. The golden-section search chooses the spacing between these points in such a way that these points have the same proportion of spacing as the subsequent triple {\displaystyle x_{1},x_{2},x_{4}} {\displaystyle x_{1},x_{2},x_{4}} or {\displaystyle x_{2},x_{4},x_{3}} {\displaystyle x_{2},x_{4},x_{3}}. By maintaining the same proportion of spacing throughout the algorithm, we avoid a situation in which {\displaystyle x_{2}} x_{2} is very close to {\displaystyle x_{1}} x_{1} or {\displaystyle x_{3}} x_{3} and guarantee that the interval width shrinks by the same constant proportion in each step.
+
+Mathematically, to ensure that the spacing after evaluating {\displaystyle f(x_{4})} f(x_{4}) is proportional to the spacing prior to that evaluation, if {\displaystyle f(x_{4})} f(x_{4}) is {\displaystyle f_{4a}} f_{{4a}} and our new triplet of points is {\displaystyle x_{1}} x_{1}, {\displaystyle x_{2}} x_{2}, and {\displaystyle x_{4}} x_{4}, then we want
+{\displaystyle {\frac {c}{a}}={\frac {a}{b}}.} {\displaystyle {\frac {c}{a}}={\frac {a}{b}}.}
+
+However, if {\displaystyle f(x_{4})} f(x_{4}) is {\displaystyle f_{4b}} f_{{4b}} and our new triplet of points is {\displaystyle x_{2}} x_{2}, {\displaystyle x_{4}} x_{4}, and {\displaystyle x_{3}} x_{3}, then we want
+{\displaystyle {\frac {c}{b-c}}={\frac {a}{b}}.} {\displaystyle {\frac {c}{b-c}}={\frac {a}{b}}.}
+
+Eliminating c from these two simultaneous equations yields
+{\displaystyle \left({\frac {b}{a}}\right)^{2}-{\frac {b}{a}}=1,} {\displaystyle \left({\frac {b}{a}}\right)^{2}-{\frac {b}{a}}=1,}
+
+or
+
+{\displaystyle {\frac {b}{a}}=\varphi ,} {\displaystyle {\frac {b}{a}}=\varphi ,}
+
+where f is the golden ratio:
+
+{\displaystyle \varphi ={\frac {1+{\sqrt {5}}}{2}}=1.618033988\ldots } {\displaystyle \varphi ={\frac {1+{\sqrt {5}}}{2}}=1.618033988\ldots }
+
+The appearance of the golden ratio in the proportional spacing of the evaluation points is how this search algorithm gets its name.
+
+## 3.0 Termination condition
+
+Because smooth functions are flat (their first derivative is close to zero) near a minimum, attention must be paid not to expect too great an accuracy in locating the minimum. The termination condition provided in the book Numerical Recipes in C is based on testing the gaps among {\displaystyle x_{1}} x_{1}, {\displaystyle x_{2}} x_{2}, {\displaystyle x_{3}} x_{3} and {\displaystyle x_{4}} x_{4}, terminating when within the relative accuracy bounds
+
+{\displaystyle |x_{3}-x_{1}|<\tau (|x_{2}|+|x_{4}|),} {\displaystyle |x_{3}-x_{1}|<\tau (|x_{2}|+|x_{4}|),}
+
+where {\displaystyle \tau } \tau  is a tolerance parameter of the algorithm, and {\displaystyle |x|} |x| is the absolute value of {\displaystyle x} x. The check is based on the bracket size relative to its central value, because that relative error in {\displaystyle x} x is approximately proportional to the squared absolute error in {\displaystyle f(x)} f(x) in typical cases. For that same reason, the Numerical Recipes text recommends that {\displaystyle \tau ={\sqrt {\varepsilon }}} {\displaystyle \tau ={\sqrt {\varepsilon }}}, where {\displaystyle \varepsilon } \varepsilon  is the required absolute precision of {\displaystyle f(x)} f(x).
+
+## 4.0 Algorithm
+
+### 4.1 Iterative algorithm
+
+- Let [a, b] be interval of current bracket. f(a), f(b) would already have been computed earlier. {\displaystyle \varphi =(1+{\sqrt {5}})/2} \varphi =(1+{\sqrt  {5}})/2.
+
+- Let c = b - (b – a)/f , d = a + (b – a)/f. If f(c), f(d) not available, compute them.
+
+- If f(c) < f(d) (this is to find min, to find max, just reverse it) then move the data: (b, f(b)) ? (d, f(d)), (d, f(d)) ? (c, f(c)) and update c = b + (a - b)/f and f(c);
+
+- otherwise, move the data: (a, f(a)) ? (c, f(c)), (c, f(c)) ? (d, f(d)) and update d = a + (b - a)/f and f(d).
+
+- At the end of the iteration, [a, c, d, b] bracket the minimum point.
+
+'''python program for golden section search'''
+gr = (math.sqrt(5) + 1) / 2
+
+def gss(f, a, b, tol=1e-5):
+    '''
+    golden section search
+    to find the minimum of f on [a,b]
+    f: a strictly unimodal function on [a,b]
+
+    example:
+    >>> f = lambda x: (x-2)**2
+    >>> x = gss(f, 1, 5)
+    >>> x
+    2.000009644875678
+
+    '''
+    c = b - (b - a) / gr
+    d = a + (b - a) / gr 
+    while abs(c - d) > tol:
+        if f(c) < f(d):
+            b = d
+        else:
+            a = c
+
+        # we recompute both c and d here to avoid loss of precision which may lead to incorrect results or infinite loop
+        c = b - (b - a) / gr
+        d = a + (b - a) / gr
+
+    return (b + a) / 2
+
+### 4.2 Recursive algorithm
+
+double phi = (1 + Math.sqrt(5)) / 2;
+double resphi = 2 - phi;
+
+// a and c are the current bounds; the minimum is between them.
+// b is a center point
+// f(x) is some mathematical function elsewhere defined
+// a corresponds to x1; b corresponds to x2; c corresponds to x3
+// x corresponds to x4
+// tau is a tolerance parameter; see above
+
+public double goldenSectionSearch(double a, double b, double c, double tau) {
+    double x;
+    if (b < c)
+      x = b + resphi * (c - b);
+    else
+      x = b - resphi * (b - a);
+    if (Math.abs(c - a) < tau * (Math.abs(b) + Math.abs(x))) 
+      return (c + a) / 2; 
+    assert(f(x) != f(b));
+    if (f(x) < f(b))
+      return (b < c) ? goldenSectionSearch(b, x, c, tau) : goldenSectionSearch(a, x, b, tau);
+    else
+      return (b < c) ? goldenSectionSearch(a, b, x, tau) : goldenSectionSearch(x, b, c, tau);
+  }
+
+ def gss(f, a, b, c, tau = 1e-3):
+    '''
+    Python recursive version of Golden Section Search algorithm.
+
+    This code appears to be broken - see the talk page.
+
+    tau is the tolerance for the minimal value of function f
+    b is any number between the interval a and c
+    '''
+    goldenRatio = (1 + Math.sqrt(5)) / 2
+    if b < c:
+        x = b + (2 - goldenRatio) * (c - b)
+    else:
+        x = b - (2 - goldenRatio) * (b - a)
+    if abs(c - a) < tau * (abs(b) + abs(x)): 
+        return (c + a) / 2
+    if f(x) < f(b):
+        return gss(f, b, x, c, tau) if b < c else gss(f, a, x, b, tau)
+    else:
+        return gss(f, a, b, x, tau) if b < c else gss(f, x, b, c, tau)
+
+To realise the advantage of golden section search, the function {\displaystyle f(x)} f(x) would be implemented with caching, so that in all invocations of goldenSectionSearch(..) above, except the first, {\displaystyle f(x_{2})} f(x_{2}) would have already been evaluated previously — the result of the calculation will be re-used, bypassing the (perhaps expensive) explicit evaluation of the function. Together with a slightly smaller number of recursions, this 50% saving in the number of calls to {\displaystyle f(x)} f(x) is the main algorithmic advantage over Ternary search.
+
+## 5.0 Fibonacci search
+
+A very similar algorithm can also be used to find the extremum (minimum or maximum) of a sequence of values that has a single local minimum or local maximum. In order to approximate the probe positions of golden section search while probing only integer sequence indices, the variant of the algorithm for this case typically maintains a bracketing of the solution in which the length of the bracketed interval is a Fibonacci number. For this reason, the sequence variant of golden section search is often called Fibonacci search.
+
+Fibonacci search was first devised by Kiefer (1953) as a minimax search for the maximum (minimum) of a unimodal function in an interval.
+
+## 6.0 See also
+
+- Ternary search
+
+- Brent's method
+
+- Binary search
+
+## 7.0 References
+
+- Kiefer, J. (1953), "Sequential minimax search for a maximum", Proceedings of the American Mathematical Society, 4 (3): 502–506, JSTOR 2032161, MR 0055639, doi:10.2307/2032161
+
+- Avriel, Mordecai; Wilde, Douglass J. (1966), "Optimality proof for the symmetric Fibonacci search technique", Fibonacci Quarterly, 4: 265–269, MR 0208812
+
+- Press, WH; Teukolsky, SA; Vetterling, WT; Flannery, BP (2007), "Section 10.2. Golden Section Search in One Dimension", Numerical Recipes: The Art of Scientific Computing (3rd ed.), New York: Cambridge University Press, ISBN 978-0-521-88068-8

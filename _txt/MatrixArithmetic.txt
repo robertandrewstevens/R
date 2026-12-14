@@ -1,0 +1,1216 @@
+---
+title: "MatrixArithmetic.PDF"
+author: "Robert A. Stevens"
+date: "October 5, 2016"
+output: html_document
+---
+
+```{r, echo = FALSE, message=FALSE, warning=FALSE, comment=NA}
+library(MASS)
+```
+
+http://joshua.smcvt.edu/linearalgebra
+
+## Matrix Arithmetic
+
+Harold W. Ellingsen Jr.
+
+SUNY Potsdam
+
+ellinghw@potsdam.edu
+
+This supplements *Linear Algebra* by Hefferon, which is lacking a chapter of matrix arithmetic for its own sake. Instructors who wish to introduce these manipulations earlier and without the rigor of linear transformations may find this useful. Please be sure to cover the text’s Chapter One first.
+
+This material is Free, including the LaTeX source, under the Creative Commons Attribution-ShareAlike 2.5 License. The latest version should be the one on this site. Any feedback on the note is appreciated.
+
+## Matrix Arithmetic
+
+In this note we explore matrix arithmetic for its own sake. The author introduces it in Chapter Four using linear transformations. While his approach is quite rigorous, matrix arithmetic can be studied after Chapter One. This note assumes that Chapter One has been completed.
+
+For a shortcut notation instead of writing a matrix A as
+
+    |a11 a12 · · · a1n|
+    |a21 a22 · · · a2n|
+    | .   .  . . .  . |
+    | .   .  . . .  . |
+    | .   .  . . .  . |
+    | .   .  . . .  . |
+    |am1 am2 · · · amn|
+
+we will write A = (a[i, j])[m × n] or just A = (a[i, j]) if the size of A is understood.
+
+When given a set of objects in mathematics, there are two basic questions one should ask: When are two objects equal? and How can we combine two objects to produce a third object? For the first question we have the following definition.
+
+**Definition 1**
+
+We say that two matrices A = (aij) and B = (bij) are equal, written A = B, provided they have the same size and their corresponding entries are equal, that is, their sizes are both m × n and for each 1 <= i <= m and 1 <= j <= n, aij = bij.
+
+**Example 1**
+
+1. Let 
+
+```{r, echo = FALSE, message=FALSE, warning=FALSE, comment=NA}
+c1 <- c( 1,  0)
+c2 <- c(-9,  1)
+c3 <- c( 7, -5)
+A <- matrix(c(c1, c2, c3), ncol = 3)
+cat("A =")
+A
+```
+
+and
+
+```{r, echo = FALSE, message=FALSE, warning=FALSE, comment=NA}
+c1 <- c( 1,  0,  7)
+c2 <- c(-9,  1, -5)
+B <- matrix(c(c1, c2), ncol = 2)
+cat("B =")
+B
+```
+
+Since the size of A is 2 × 3 and that of B is 3 × 2, A != B. Do note, however, that the entries of A and B are the same.
+
+2. Find all values of x and y so that
+
+    |x^2  y - x| = |1      x - y|
+    |2    y^2  | = |x + 1  1    | 
+
+We see that the size of each matrix is 2 × 2. So we set the corresponding entries equal:
+
+    x^2 = 1        y - x = x - y
+    2   = x + 1    y^2   = 1
+
+We see that x = ± 1 and y = ± 1. From 2 = x + 1, we get that x must be 1. From y - x = x - y, we get that 2y = 2x, and so x = y. Thus y is also 1.
+
+As for the second question, we have been doing this for quite a while now: Adding, subtracting, multiplying, and dividing(when possible) real numbers. So how can we add and subtract two matrices? Eventually we will multiply matrices, but for now we consider another multiplication. Here are the definitions.
+
+**Definition 2** 
+
+Let A = (aij) and B = (bij) be m × n matrices. We define their sum, denoted by A + B, and their difference, denoted by A - B, to be the respective matrices (aij + bij) and (aij - bij). We define scalar multiplication by for any r in R, rA is the matrix (raij).
+
+These definitions should appear quite natural: When two matrices have the same size, we just add or subtract their corresponding entries, and for the scalar multiplication, we just multiply each entry by the scalar. Here are some examples.
+
+**Example 2**
+
+Let
+
+```{r, echo = FALSE, message=FALSE, warning=FALSE, comment=NA}
+c1 <- c(2, -1)
+c2 <- c(3,  2)
+A <- matrix(c(c1, c2), ncol = 2)
+cat("A =")
+A
+
+c1 <- c(-1,  6)
+c2 <- c( 2, -2)
+B <- matrix(c(c1, c2), ncol = 2)
+cat("B =")
+B
+
+c1 <- c(1, -1)
+c2 <- c(2, -2)
+c3 <- c(3, -3)
+C <- matrix(c(c1, c2, c3), ncol = 3)
+cat("C =")
+C
+```
+
+Compute each of the following, if possible.
+
+1. A + B.
+
+Since A and B are both 2 × 2 matrices, we can add them. Here we go: A + B =
+
+```{r, echo = TRUE, message=FALSE, warning=FALSE, comment=NA}
+A + B
+```
+
+2. B - A.
+
+Since A and B are both 2 × 2 matrices, we can subtract them. Here we go: B - A =
+
+```{r, echo = TRUE, message=FALSE, warning=FALSE, comment=NA}
+B - A
+```
+
+3. B + C.
+
+No can do. B and C have different sizes: B is 2 × 2 and C is 2 × 3.
+
+```{r, echo = TRUE, message=FALSE, warning=FALSE, comment=NA}
+B + C
+```
+
+4. 4C.
+
+We just multiply each entry of C by 4: 4C = 
+
+```{r, echo = TRUE, message=FALSE, warning=FALSE, comment=NA}
+4*C
+```
+
+5. 2A - 3B.
+
+These matrices have the same size, so we’ll do the scalar multiplication first and then the
+subtraction. Here we go: 
+
+```{r, echo = TRUE, message=FALSE, warning=FALSE, comment=NA}
+2*A - 3*B
+```
+
+Matrix arithmetic has some of the same properties as real number arithmetic.
+
+## Properties of Matrix Arithmetic
+
+Let A, B, and C be m × n matrices and r, s in R.
+
+1. A + B = B + A (Matrix addition is commutative.)
+
+2. A + (B + C) = (A + B) + C (Matrix addition is associative.)
+
+3. r(A + B) = rA + rB (Scalar multiplication distributes over matrix addition.)
+
+4. (r + s)A = rA + sA (Real number addition distributes over scalar multiplication.)
+
+5. (rs)A = r(sA) (An associativity for scalar multiplication.)
+
+6. There is a unique m × n matrix T such that for any m × n matrix M, M + T = M. (This T is called the m × n zero matrix.)
+
+7. For every m × n matrix M there is a unique m × n matrix N such that M + N = T. (This N is called the negative of M and is denoted -M.)
+
+Let’s prove something. How about that real number addition distributes over matrix addition, there is a zero matrix, and each matrix has a negative? You should prove the rest at some point in your life.
+
+**Proof**
+
+4. Let A = (aij) be an m × n matrix and r, s in R. By definition, (r +s)A and rA+sA have the same size. Now we must show that their corresponding entries are equal. Let 1 <= i <= m and 1 <= j <= n. Then the ij-entry of (r + s)A is (r + s)aij . Using the usual properties of real number arithmetic, we have (r + s)(aij) = raij + saij = raij + saij, which is the sum of the ij-entries of rA and sA, that is, the ij-entry of rA + sA. Hence (r + s)A = rA + sA.
+
+6. Let M = (mij) be an m × n matrix and let T be the m × n matrix all of whose entries are 0. By assumption M, T, and M + T have the same size. Notice that the ij-entry of M + T is mij + 0. This is exactly the ij-entry of M. Hence they’re equal. For uniqueness, suppose that P	is an m × n matrix with the property that for any m × n matrix C, C + P = C. Then T = T + P by the property of P. But by the property of T, P = P + T. Since matrix addition is commutative, we see that T = P. Hence T is unique.
+
+7. Let N = (-mij). Now this makes sense as each mij is a real number and so its negative is also a real number. Notice that M, N, M + N, and T all have the same size. Now the ij-entry of M + N is mij + (-mij) = 0, the ij-entry of T. Hence a desired N exists. For uniqueness suppose that P is an m × n matrix with the property that M + P = T. Then
+
+    N = N + T       as T is the zero matrix
+      = N + (M + P) as M + P = T
+      = (N +M) + P  by associativity of matrix addition
+      = T + P       as N + M = T
+      = P           as T is the zero matrix.
+
+Hence this N is unique.
+
+Now we will multiply matrices, but not in the way you’re thinking. We will NEVER just simply multiply the corresponding entries! What we do is an extension of the dot product of vectors. (If you’re not familiar with this, don’t worry about it.) First we will multiply a row by a column and the result will be a real number(or scalar).
+
+**Definition 3**
+
+We take a row vector (a1 a2 ... ap) with p entries and a column vector
+0BBB@
+b1
+b2
+...
+bp
+1CCCA
+with p entries
+and define their product, denoted by ??a1 a2 · · · ap
+0BBB@
+b1
+b2
+...
+bp
+1CCCA
+, to be the real number a1b1 + a2b2 +
+· · · + apbp. Notice that we’re just taking the sum of the products of the corresponding entries and
+that we may view a real number as a 1 × 1 matrix. Let’s do a couple of examples.
+
+**Example 3**
+
+Multiply!
+1. ??2 3 4
+0@
+3
+4
+5
+1A
+= 2(3) + 3(4) + 4(5) = 38.
+2. ??-1 2 -2 3
+0BB@
+2
+-2
+-1
+2
+1CCA
+= -1(2) + 2(-2) + (-2)(-1) + 3(2) = 2.
+Now we’ll multiply a general matrix by a column. Afterall, we can think of a matrix as several
+row vectors of the same size put together. To do such a multiplication, the number of entries in
+each row must be the number of entries in the column and then we multiply each row of the matrix
+by the column.
+
+**Definition 4**
+
+Let A be an m × p matrix and b a p × 1 column vector. We define their product,
+denoted by Ab, to be the m × 1 column vector whose i-th entry, 1 <= i <= m, is the product of the
+i-th row of A and b. Here is a couple of examples.
+
+**Example 4**
+
+Multiply the matrix by the column.
+1.  1 2 3
+-2 1 2 0@
+1
+2
+-3
+1A
+=  1(1) + 2(2) + 3(-3)
+-2(1) + 1(2) + 2(-3) = -4
+-6.
+2.0@
+2 -2
+0 3
+-1 4
+1A
+ 5
+-1 =0@
+2(5) + (-2)(-1)
+0(5) + 3(-1)
+-1(5) + 4(-1)
+1A
+=0@
+12
+-3
+-9
+1A
+.
+Now we can extend this multiplication to appropriately sized arbitrary matrices. We can think
+of a matrix as several column vectors of the same size put together. To multiply a row by a column,
+we must be sure that they have the same number of entries. This means that the number of columns
+of our first matrix must be the number of rows of the second.
+
+**Definition 5**
+
+Let A be an m × p matrix and B a p × n matrix. We define their product, denoted by AB, to be
+the m×n matrix whose ij-entry, 1 <= i <= m and 1 <= j <= n, is the product of the i-th row of A and
+the j-th column of B. Here are a few examples.
+
+**Example 5**
+
+Multiply, if possible.
+1. Let A = 1 2
+3 4 and B =  4 -3
+-2 1 . Since both matrices are 2 × 2, we can find AB and
+BA. Note that the size of both products is 2 × 2. Here we go:
+AB = 1 2
+3 4 4 -3
+-2 1  =
+1st row of A times 1st column of B 1st row of A times 2nd column of B
+2nd row of A times 1st column of B 2nd row of A times 2nd column of B =
+1(4) + 2(-2) 1(-3) + 2(1)
+3(4) + 4(-2) 3(-3) + 4(1) = 0 -1
+4 -5 and
+BA =  4 -3
+-2 1 1 2
+3 4 =
+1st row of B times 1st column of A 1st row of B times 2nd column of A
+2nd row of B times 1st column of A 2nd row of B times 2nd column of A =
+4(1) + (-3)(3) 4(2) + (-3)(4)
+-2(1) + 1(3) -2(2) + 1(4) = -5 -4
+1 0 .
+Did you notice what just happened? We have that AB 6= BA! Yes, it’s true: Matrix
+multiplication is not commutative.
+2. Can we multiply 2 2 9
+-1 0 8 1 2 3
+5 2 3?
+No. The first matrix is 2 × 3 and then second is also 2 × 3. The number of columns of the
+first is not the same as the number of rows of the second.
+3. Can we multiply 2 2 9
+-1 0 8 0@
+1 2
+5 2
+-1 3
+1A?
+Yes, the first is 2 × 3 and the second is 3 × 2, so their product is 2 × 2. Here we go:
+2 2 9
+-1 0 80@
+1 2
+5 2
+-1 3
+1A
+= 2(1) + 2(5) + 9(-1) 2(2) + 2(2) + 9(3)
+-1(1) + 0(5) + 8(-1) -1(2) + 0(2) + 8(3) = 3 35
+-9 22.
+Now we state some nice, and natural,
+
+## Properties of Matrix Multiplication: 
+
+Let A, B, and C be matrices of the appropriate sizes
+and r 2 R. Then
+1. A(BC) = (AB)C (Matrix multiplication is associative.)
+2. (rA)B = r(AB) = A(rB) (Scalar multiplication commutes with matrix multiplication.)
+5
+3. A(B + C) = AB + AC
+4. (A + B)C = AC + BC (Matrix multiplication distributes over matrix addition.)
+5. There exists a unique n×n matrix I such that for all n×n matrices M, IM = MI = M. (I
+is called the n × n identity matrix.)
+A proof that matrix multiplication is associative would be quite messy at this point. We will just
+take it to be true. There is an elegant proof, but we need to learn some more linear algebra first.
+Let’s prove the first distributive property and existence of the identity matrix. You should prove
+the rest at some point in your life.
+
+**Proof**
+
+Let A be an m×p matrix and B and C p×n matrices. This is what we mean by appropriate sizes:
+B and C must be the same size in order to add them, and the number of columns in A must be the
+number of rows in B and C in order to multiply them. We have that the two matrices on each side
+of the equals sign have the same size, namely, m× n. Now we show their corresponding entries are
+equal. So let’s write A = (aik), B = (bkj), and C = (ckj). Notice that we’re using the k to denote
+the row numbers of B and C. Let 1 <= i <= m and 1 <= j <= n. For simplicity, write the i-th row of A
+as (a1 a2 · · · ap) and the j-th columns of B and C as
+0BBB@
+b1
+b2
+...
+bp
+1CCCA
+and
+0BBB@
+c1
+c2
+...
+cp
+1CCCA
+, respectively. Then the
+j-th column of B + C is
+0BBB@
+b1 + c1
+b2 + c2
+...
+bp + c2
+1CCCA
+. So the ij-entry of A(B + C) is the product of the i-th row of
+A and the j-th column of B + C. Multiplying and then using the usual properties of real number
+arithmetic, we have (a1 a2 ··· ap)
+0BBB@
+b1 + c1
+b2 + c2
+...
+bp + c2
+1CCCA
+=
+a1(b1 + c1) + a2(b2 + c2) + · · · + ap(bp + cp) =
+a1b1 + a1c1 + a2b2 + b2c2 + · · · + apbp + apcp =
+(a1b1 + a2b2 + · · · + apbp) + (a1c1 + a2c2 + · · · + apcp).
+Notice that the expressions in parentheses are the products of the i-th row of A with each of the
+j-th columns of B and C and that the sum of these two is the ij-entry of AB+AC. So we’re done.
+Now we will prove that last statement, about this mysterious identity matrix. We need a defi-
+nition first: The main diagonal of a matrix A consists of the entries of the from aii. Let M = (mij)
+be an n×n matrix. Let I be the n×n matrix whose main diagonal entries are all 10s and all of its
+6
+other entries 00s, i.e., I =
+0BBBBBBB@
+1 0 0 0 · · · 0
+0 1 0 0 · · · 0
+0 0 1 0 · · · 0
+...
+...
+...
+. . .
+...
+...
+...
+...
+. . .
+...
+0 0 0 0 · · · 1
+1CCCCCCCA
+. Since M and I are both n × n, thier products
+IM and MI are both n × n. Notice that the i-th row of I is the row vector whose i-th entry is
+1 and all others 0’s. So when we multiply this i-th row of I by the j-th column of M, the only
+entry in the column that gets multiplied by the 1 is mij . Thus IM = M. Now notice that the j-th
+column of I is the column vector whose j-th entry is a 1 and all others 0’s. So when we multiply
+the i-th row of M by the j-th column of I, the only entry in the row that gets multiplied the 1 is
+mij . Thus MI = M. The proof that I is unique is quite similar to that of the zero matrix. And
+we’re done.
+Now we return to systems of linear equations. Here’s a generic one:
+a11x1 + a12x2 + · · · + a1nxn = b1
+a21x1 + a22x2 + · · · + a2nxn = b2
+...
+am1x1 + am2x2 + · · · + amnxn = bm.
+We can express this system as a matrix equation Ax = b. How?, you ask. Just look at each
+equation: We’re multiplying a’s by x’s and adding them up. This is exactly how we multiply a row
+by a column. The matrix A we need is the matrix of the coefficients in the system and the x is the
+column vector of the variables. So the b is the column vector of the constants. More explicitly, we
+have A =
+0BBB@
+a11 a12 · · · a1n
+a21 a22 · · · a2n
+...
+...
+. . .
+...
+am1 am2 · · · amn
+1CCCA
+, x =
+0BBB@
+x1
+x2
+...
+xn
+1CCCA
+, and b =
+0BBB@
+b1
+b2
+...
+bm
+1CCCA
+. So our matrix equation Ax = b
+represents the system of linear equations, which is a much more concise way of writing a system.
+It also provides a more convenient way of determining whether or not
+0BBB@
+u1
+u2
+...
+un
+1CCCA
+is a solution to the
+system: Just check whether or not Au = b. Let’s do an example.
+
+**Example 6**
+
+Consider the linear system
+2x - y = 0
+x + z = 4
+x + 2y - z = -1
+.
+1. Write it as a matrix equation. So following the above, we let A be the matrix of coefficients,
+7
+x the column vector of the variables, and b the column vector of the constants. We have A =
+0@
+2 -1 0
+1 0 1
+1 2 -2
+1A
+, x =0@
+x
+y
+z
+1A
+, b =0@
+0
+4
+-1
+1A
+, and the equation is0@
+2 -1 0
+1 0 1
+1 2 -2
+1A
+0@
+x
+y
+z
+1A
+=0@
+0
+4
+-1
+1A
+.
+2. Determine whether or not0@
+1
+2
+3
+1A
+is a solution to the system.
+Let u =0@
+1
+2
+3
+1A
+. Then multiplying, we have Au =0@
+2 -1 0
+1 0 1
+1 2 -2
+1A
+0@
+1
+2
+3
+1A
+=0@
+2(1) - 1(2) + 0(3)
+1(1) + 0(2) + 1(3)
+1(1) + 2(2) - 2(3)
+1A
+=
+0@
+0
+4
+-1
+1A
+= b. So0@
+1
+2
+3
+1A
+is a solution to the system.
+3. Determine whether or not0@
+2
+4
+2
+1A
+is a solution.
+Let v =0@
+2
+4
+2
+1A
+. Then multiplying, we have Av =0@
+2 -1 0
+1 0 1
+1 2 -2
+1A
+0@
+2
+4
+2
+1A
+=0@
+2(2) - 1(4) + 0(2)
+1(2) + 0(4) + 1(2)
+1(2) + 2(4) - 2(2)
+1A
+=
+0@
+0
+4
+6
+1A
+6= b. So0@
+2
+4
+2
+1A
+is not a solution to the system.
+
+## Invertible Matrices
+
+We know that every nonzero real number x has a multiplicative inverse, namely x-1 = 1/x, as
+xx-1 = 1. Is there an analogous inverse for matrices? That is, for any nonzero square matrix A, is
+there a matrix B such that AB = BA = I, where I is the appropriate identity matrix? Consider
+the specific nonzero matrix A = 1 0
+0 0. Let’s try to find its B. So let B = a b
+c d. Then
+AB = a b
+0 0. Oh. The matrix AB has a row of 0’s, so it can never be the identity, which is
+1 0
+0 1. So the answer to our question is no. Here, then, is a definition:
+
+**Definition 6**
+
+We will say that an n × n matrix A is invertible provided there is an n × n matrix B for which
+AB = BA = I. This B is called an inverse of A.
+Notice that II = I, so there is at least one invertible matrix for each possible size. Are there
+more? Why, yes, there are. Thanks for asking. Here’s one now.
+
+**Example 7**
+
+Let A = 2 1
+1 1 and B = 1 -1
+-1 2. Multiplying, we get that AB = 2(1) + 1(-1) 2(-1) + 1(2)
+1(1) + 1(-1) 1(-1) + 1(2) =
+1 0
+0 1 and BA = 1(2) - 1(1) 1(1) - 1(1)
+-1(2) + 2(1) -1(1) + 2(1) = 1 0
+0 1. So A is invertible. Perhaps you’ve
+noticed that B is also invertible.
+8
+As you may have guessed, there are lots of invertible matrices. But there are also lots of
+matrices that are not invertible. Before determining a method to determine whether or not a
+matrix is invertible, let’s state and prove a few results about invertible matrices.
+
+**Proposition 1**
+
+Let A be an n × n invertible matrix. If B and C are two inverses for A, then B = C. In other
+words, the inverse of a square matrix, if it exists, is unique.
+
+**Proof**
+
+Let A, B, and C be n × n matrices. Assume that A is invertible and B and C are its inverses. So
+we have that AB = BA = AC = CA = I. Now B = BI = B(AC) = (BA)C = IC = C. Notice
+that we used the associativity of matrix multiplication here.
+Now we can refer to the inverse of a square matrix A and so we will write its inverse as A-1 and
+read it as “A inverse”. In this case we have AA-1 = A-1A = I. Next we prove a theorem about
+the inverses of matrices.
+
+**Proposition 2**
+
+Let A and B be n × n invertible matrices. Then
+
+1. A-1 is invertible and (A-1)-1 = A and
+
+2. AB is invertible and (AB)-1 = B-1A-1.
+
+**Note** that we reverse the order of the inverses in the product. This is due to the fact that matrix
+multiplication is not commutative.
+
+**Proof**
+
+Let A and B be n × n invertible matrices. Then AA-1 = A-1A = I. So A satisfies the definition
+for A-1 being invertible. Thus (A-1)-1 = A.
+To show that AB is invertible, we will just multiply, taking full advantage that matrix multipli-
+cation is associative:
+(AB)(B-1A-1) = A(BB-1)A-1 = AIA-1 = AA-1 = I and
+(B-1A-1)(AB) = B-1(A-1A)B = B-1IB = B-1B = I.
+Hence AB is invertible and its inverse is B-1A-1.
+The proof of the following corollary is a nice exercise using induction.
+
+**Corollary to Proposition 2**
+
+If A1,A2, . . . ,Am are invertible n×n matrices, then A1A2 · · ·Am is invertible and (A1A2 · · ·Am)-1 =
+A-1
+m · · ·A-1
+2 A-1
+1 .
+How do we know if a matrix is invertible or not? The following theorem tells us. All vectors in
+Rn will be written as columns.
+
+## The Invertible Matrix Theorem (IMT) Part I
+
+Let A be an n × n matrix, I the n × n identity matrix, and the zero vector in Rn. Then the
+following are equivalent.
+
+1. A is invertible.
+
+2. The reduced row echelon form of A is I.
+
+3. For any b 2 Rn the matrix equation Ax = b has exactly one solution.
+
+4. The matrix equation Ax =  has only x =  as its solution.
+What we mean that “the following are equivalent” is that for any two of the statements, one
+is true if and only if the other is true. In the proof we take advantage that the logical connective
+“implies” is transitive, that is, if P ) Q and Q ) R, then P ) R. We will prove that (2) ) (1),
+(1) ) (3), (3) ) (4), and (4) ) (2).
+
+**Proof**
+
+Let A be an n×n matrix, I the n×n identity matrix, and  the zero vector in Rn. Assume that the
+reduced echelon form of A is I. We wish to find an n × n matrix B so that AB = BA = I. Recall
+that we can view the multiplication of two matrices as the multiplication of a matrix by a sequence
+of columns. In this way finding a matrix B for which AB = I is the same as solving the n systems
+of linear equations whose matrix equations are given by Axj = ej where ej is the j-th column of
+I for 1 <= j <= n. To solve each system, we must reduce the augmented matrix (A|ej). Since the
+reduced echelon form of A is I, each of these systems has a unique solution. Notice, however, that
+it is the A part of the augmented matrix that dictates the row operations we must use; each ej is
+just along for the ride. This suggests that in practice we can reduce the giant augmented matrix
+(A|I) until the A part is in its reduced echelon form, which we assumed is I. Hence we can reduce
+(A|I) to (I|B) for some n × n matrix B. For each 1 <= j <= n the solution to Axj = ej is the j-th
+column of B. Thus AB = I.
+Now since matrix multiplication is not commutative, we must still show that BA = I. Since
+we have reduced that giant augmented matrix (A|I) to (I|B), we have in fact reduced I to B.
+By Lemma 1.6 in Chapter One Section III, “reduces to” is an equivalence relation. Since we
+can reduce I to B, we can reduce B to I. In other words, the reduced echelon form of B is I.
+The previous argument then shows that there is an n × n matrix C for which BC = I. Then
+A = AI = A(BC) = (AB)C = IC = C. Hence BA = I. Thus A is invertible.
+Now we assume that A is invertible. Let b 2 Rn and consider A-1b. Since A-1 is n × n and
+b 2 Rn, A-1b 2 Rn. Now A(A-1b) = (AA-1)b = Ib = b. Technically we showed that I is the
+identity for square matrices, but since we can make a square matrix whose columns are all b, we see
+that Ib is indeed b. We have just shown that the equation Ax = b has a solution. For uniqueness,
+suppose that u 2 Rn is another one. Then we have
+Au = b
+A-1(Au) = A-1b
+(A-1A)u = A-1b
+Iu = A-1b
+u = A-1b.
+10
+Hence the only solution is x = A-1b.
+Since is a particular vector in Rn, we automatically have that if for any b 2 Rn the matrix
+equation Ax = b has exactly one solution, then the matrix equation Ax =  has only x =  as its
+solution.
+Now to complete the proof, we must show that if the matrix equation Ax =  has only x = 
+as its solution, then the reduced echelon form of A is I. We do so by contraposition. Assume that
+the reduced echelon form of A is not I. Since A is square, its reduced echelon form must contain a
+row of zeroes. In solving the homogeneous system of linear equations corresponding to Ax = , the
+augmented matrix (A| ) will have an entire row of zeroes when A has been reduced to its reduced
+echelon form. As the number of equations and unknowns are the same, the system must have a
+free variable. This means that the system has more than one solution(in fact it has infinitely many,
+but who’s counting?). Hence the matrix equation Ax =  has more than one solution. Thus by
+contraposition we have proved that if the matrix equation Ax =  has only x =  as its solution,
+then the reduced echelon form of A is I. Therefore we have proved the theorem.
+
+**Example 8**
+
+1. The first part of the proof provides a method for determining whether or not a matrix is
+invertible and if so, finding its inverse: Given an n×n matrix A, we form the giant augmented
+matrix (A|I) and row reduce it until the A part is in reduced echelon form. If this form is I,
+then we know that A is invertible and the matrix in the I part is its inverse; if this form is
+not I, then A is not invertible. Determine whether or not the matrix is invertible and if so,
+to find its inverse.
+
+(a) Let A = 2 1
+1 -1. We form the giant augmented matrix (A|I) and row reduce:
+2 1 | 1 0
+1 -1 | 0 1  1 -1 | 0 1
+2 1 | 1 0  1 -1 | 0 1
+0 3 | 1 -2  1 -1 | 0 1
+0 1 | 1/3 -2/3 
+1 0 | 1/3 1/3
+0 1 | 1/3 -2/3 So we see that the reduced echelon form of A is the identity. Thus
+A is invertible and A-1 = 1/3 1/3
+1/3 -2/3. We can rewrite this inverse a bit more nicely
+by factoring out the 1/3: A-1 =
+1
+3 1 1
+1 -2.
+
+(b) Let A =0@
+1 0 2
+-1 1 -2
+2 2 1
+1A
+. We form giant augmented matrix (A|I) and row reduce:
+0@
+1 0 2 | 1 0 0
+-1 1 -2 | 0 1 0
+2 2 1 | 0 0 1
+1A
+0@
+1 0 2 | 1 0 0
+0 1 0 | 1 1 0
+0 2 -3 | -2 0 1
+1A
+0@
+1 0 2 | 1 0 0
+0 1 0 | 1 1 0
+0 0 -3 | -4 -2 1
+1A
+
+0@
+1 0 2 | 1 0 0
+0 1 0 | 1 1 0
+0 0 1 | 4/3 2/3 -1/3
+1A
+0@
+1 0 0 | -5/3 -4/3 2/3
+0 1 0 | 1 1 0
+0 0 1 | 4/3 2/3 -1/3
+1A
+.
+So we see that A is invertible and A-1 =0@
+-5/3 -4/3 2/3
+1 1 0
+4/3 2/3 -1/3
+1A
+. Notice all of those
+11
+thirds in the inverse? Factoring out a 1/3, we get A-1 =
+1
+3
+0@
+-5 -4 2
+3 3 0
+4 2 -1
+1A
+.
+
+(c) Let B =  1 -1
+-1 1 . We form the giant augmented matrix (B|I) and row reduce:
+ 1 -1 | 1 0
+-1 1 | 0 1  1 -1 | 1 0
+0 0 | 1 1. Since the reduced echelon form of B is not I,
+B is not invertible.
+
+2. As seen in the proof of the theorem, we can use the inverse of a matrix to solve a system of
+linear equations with the same number of equations and unknowns. Specifically, we express
+the system as a matrix equation Ax = b, where A is the matrix of the coefficients. If A is
+invertible, then the solution is x = A-1b. Solve the following system of linear equations using
+the inverse of the matrix of coefficients.
+x +2z = 3
+-x +y-2z = -3
+2x+2y +z = 6.
+Notice that the coefficient matrix is, conveniently, the matrix A from part (b) above, whose
+inverse we’ve already found. The matrix equation for this system is Ax = b where x =0@
+x
+y
+z
+1A
+and b =0@
+3
+-3
+6
+1A
+. Then x = A-1b =
+1
+3
+0@
+-5 -4 2
+3 3 0
+4 2 -1
+1A
+0@
+3
+-3
+6
+1A
+=0@ 3
+0
+0
+1A
+.
+The following theorem tells us that if the product of two square matrices is the identity, then
+they are in fact inverses of each other.
+
+**Theorem 2**
+
+Let A and B be n × n matrices and I the n × n identity matrix. If AB = I, then A and B are
+invertible and A-1 = B.
+
+**Proof**
+
+Let A and B be n × n matrices, I the n × n identity matrix, and  the zero vector in Rn. Assume
+AB = I. We will use the IMT Part I to prove that B is invertible first. Consider the matrix
+equation Bx =  and let u 2 Rn be a solution. So we have
+Bu = 
+A(Bu) = A
+(AB)u = 
+Iu = 
+u = .
+The only solution to Bx =  is x = . Hence by the IMT Part I, B is invertible. So B-1 exists.
+Then multiplying both sides of AB = I on the right by B-1 gives us that A = B-1. Since B-1 is
+invertible, A is too and A-1 = (B-1)-1 = B.
+
+## Transposes
+
+We finish this section off with what’s called the transpose of a matrix. Here’s the definition.
+
+**Definition 7**
+
+Let A = (aij) be an m × n matrix. The transpose of A, denoted by AT , is the matrix whose i-th
+column is the i-th row of A, or equivalently, whose j-th row is the j-th column of A. Notice that
+AT is an n × m matrix. We will write AT = (aT
+ji) where aT
+ji = aij . Here is a couple of examples.
+
+**Example 9**
+
+1. Let A = 1 2 3
+4 5 6. The first row of A is (1 2 3) and the second row is (4 5 6). So these
+become the columns of AT , that is, AT =0@
+1 4
+2 5
+3 6
+1A
+. Alternatively, we see that the columns of
+A are 1
+4, 2
+5, and 3
+6. So these become the rows of AT , as we can see above.
+
+2. Let B =0@
+-1 0 2
+-4 1 9
+2 3 0
+1A
+. We make the rows of B the columns of BT . Doing so, we get
+BT =0@
+-1 -4 2
+0 1 3
+2 9 0
+1A
+.
+
+**Note** that the main diagonals of a matrix and its transpose are the same.
+
+**Proposition 3**
+
+Let A and B be appropriately sized matrices and r 2 R. Then
+1. (AT )T = A
+2. (A + B)T = AT + BT
+3. (rA)T = rAT
+4. (AB)T = BTAT
+
+**Proof**
+
+The first three properties seem perfectly natural. Some time when you get bored, you should try
+to prove them. But what about that multiplication one? Does that seem natural? Maybe. Given
+how the inverse of the product of matrices works, maybe this is fine. Let’s prove it. Let A be an
+m × p matrix and B a p × n matrix. Then AB is an m × n matrix. This means that (AB)T is
+an n × m matrix. Then BT is an n × p matrix and AT is a p × m matrix. So multiplying BTAT
+makes sense and its size is also n×m. But what about their corresponding entries? The ji-entry of
+(AB)T is the ij-entry of AB, which is the i-th row of A times the j-th column of B. For simplicity,
+let (a1 a2 · · · ap) be the i-th row of A and
+0BBB@
+b1
+b2
+...
+bp
+1CCCA
+the j-th column of B. Then the ij-entry of
+13
+AB is a1b1 +a2b2+· · ·+apbp, but this is also equal to b1a1+b2a2+· · · bpap, which is the product of
+(b1 b2 · · · bp) and
+0BBB@
+a1
+a2
+...
+ap
+1CCCA
+. This is exactly the product of the j-th row of BT and the i-th column
+of AT , which is the ji-entry of BTAT . Thus ji-entry of (AB)T is the ji-entry of BTAT . Therefore
+(AB)T = BTAT .
+
+## Here are some exercises. Enjoy.
+
+1. Let 
+
+```{r, echo = FALSE, message=FALSE, warning=FALSE, comment=NA}
+c1 <- c( 1,  1)
+c2 <- c(-2, -1)
+c3 <- c( 3,  0)
+A <- matrix(c(c1, c2, c3), ncol = 3)
+cat("A =")
+A
+
+c1 <- c( 3,  5,  1)
+c2 <- c( 4, -1, -1)
+B <- matrix(c(c1, c2), ncol = 2)
+cat("B =")
+B
+
+c1 <- c( 4, -1)
+c2 <- c(-1,  5)
+c3 <- c( 2,  1)
+C <- matrix(c(c1, c2, c3), ncol = 3)
+cat("C =")
+C
+
+c1 <- c(-1,  0)
+c2 <- c( 0,  2)
+c3 <- c( 1,  1)
+D <- matrix(c(c1, c2, c3), ncol = 3)
+cat("D =")
+D
+
+c1 <- c( 3, -2,  0)
+c2 <- c( 4,  3,  1)
+E <- matrix(c(c1, c2), ncol = 2)
+cat("E =")
+E
+
+F <- matrix(c(2, -3), ncol = 1)
+cat("F =")
+F
+
+G <- matrix(c(2, -1), ncol = 2)
+cat("G =")
+G
+```
+
+Compute each of the following and simplify, whenever possible. If a computation is not possible, state why.
+
+(a) 3C - 4D 
+
+```{r, echo = TRUE, message=FALSE, warning=FALSE, comment=NA}
+3*C - 4*D
+```
+
+(b) A - (D + 2C) 
+
+```{r, echo = TRUE, message=FALSE, warning=FALSE, comment=NA}
+A - (D + 2*C) 
+```
+
+(c) A - E 
+
+```{r, echo = TRUE, message=FALSE, warning=FALSE, comment=NA}
+A - E
+```
+
+(d) AE
+
+```{r, echo = TRUE, message=FALSE, warning=FALSE, comment=NA}
+A%*%E
+```
+
+(e) 3BC - 4BD 
+
+```{r, echo = TRUE, message=FALSE, warning=FALSE, comment=NA}
+3*B%*%C - 4*B%*%D 
+```
+
+(f) CB + D 
+
+```{r, echo = TRUE, message=FALSE, warning=FALSE, comment=NA}
+C%*%B + D
+```
+
+(g) GC 
+
+```{r, echo = TRUE, message=FALSE, warning=FALSE, comment=NA}
+G%*%C
+```
+
+(h) FG
+
+```{r, echo = TRUE, message=FALSE, warning=FALSE, comment=NA}
+F%*%G
+```
+
+2. Illustrate the associativity of matrix multiplication by multiplying (A\*B)\*C and A\*(B\*C) where A, B, and C are matrices above.
+
+```{r, echo = TRUE, message=FALSE, warning=FALSE, comment=NA}
+(A%*%B)%*%C
+A%*%(B%*%C)
+```
+
+3. Let A be an n × n matrix. Let m in N. As you would expect, we define A^m to be the product of A with itself m times. Notice that this makes sense as matrix multiplication is associative.
+
+```{r, echo = FALSE, message=FALSE, warning=FALSE, comment=NA}
+c1 <- c( 1,  1)
+c2 <- c(-2, -1)
+A <- matrix(c(c1, c2), ncol = 2)
+cat("(a) Compute A^4 for A =")
+A
+```
+
+```{r, echo = TRUE, message=FALSE, warning=FALSE, comment=NA}
+A%*%A%*%A%*%A
+```
+
+(b) Provide a counter-example to the statement: For any 2 × 2 matrices A and B, (A\*B)^2 = (A^2)\*(B^2).
+
+4. Prove that for all m × n matrices A, B, and C, if A + C = B + C, then A = B.
+
+5. Let T be the m × n zero matrix. Prove that for any m × n matrix A, -A = (-1)\*A and 0\*A = T.
+
+6. Let T be the m × n zero matrix. Prove that for any r in R and m × n matrix A, if r*A = T, then r = 0 or A = T.
+
+7. We have seen an example of two 2 × 2 matrices A and B for which A\*B != B\*A, showing us that matrix multiplication is not commutative. However, it’s more that just not commutative, it’s soooooo not commutative. Doing the following problems will illustrate what we mean by this.
+
+(a) Find two matrices A and B for which A\*B and B\*A are defined, but have different sizes.
+
+(b) Find two matrices A and B for which A\*B is defined, but B\*A is not.
+
+8. Let T be the 2 × 2 zero matrix and I the 2 × 2 identity matrix. Provide a counter-example to each of the following statements:
+
+(a) For any 2 × 2 matrices A and B, if A*B = T, then A = T or B = T.
+
+(b) For any 2 × 2 matrices, A, B, and C, if A\*B = A\*C, then B = C.
+
+(c) For any 2 × 2 matrix A, if A^2 = A, then A = T or A = I.
+
+9. Suppose that we have a homogeneous system of linear equations whose matrix equation is given by A\*x = T, where A is the m × n matrix of coefficients, x is the column matrix of the n variables, and T is the column matrix of the m zeroes. Use the properties of matrix arithmetic to show that for any solutions u and v to the system and r in R, u + v and r\*u are also solutions.
+
+10. Consider the system of linear equations:
+
+    x1 + x2 + x3 + x4 =  3
+    x1 - x2 + x3 + x4 =  5
+    x2 - x3 - x4      = -4
+    x1 + x2 - x3 - x4 = -3
+
+(a) Express the system as a matrix equation.
+
+(b) Use matrix multiplication to determine whether or not u = (1, -1, 1, 2)' and v = (-1, 2, 0, 3)' are solutions to the system.
+
+11. Determine whether or not each of the following matrices is invertible. If so, find its inverse.
+
+```{r, echo = FALSE, message=FALSE, warning=FALSE, comment=NA}
+c1 <- c( 1, 2,  4,  7)
+c2 <- c(-2, 3, -6, -5)
+c3 <- c( 0, 3, -3,  0)
+c4 <- c(-1, 8, -5,  2)
+A <- matrix(c(c1, c2, c3, c4), ncol = 4)
+cat("(a) A =")
+A
+
+c1 <- c( 2,  2,  1)
+c2 <- c( 1, -1,  1)
+c3 <- c(-1,  2, -1)
+B <- matrix(c(c1, c2, c3), ncol = 3)
+cat("(b) B =")
+B
+
+c1 <- c(4, 2)
+c2 <- c(3, 3)
+C <- matrix(c(c1, c2), ncol = 2)
+cat("(c) C =")
+C
+
+c1 <- c(-1,  0)
+c2 <- c( 0,  2)
+c3 <- c( 1,  1)
+D <- matrix(c(c1, c2, c3), ncol = 3)
+cat("(d) t(D)*D where D =")
+D
+```
+
+(a)
+
+```{r, echo = TRUE, message=FALSE, warning=FALSE, comment=NA}
+ginv(A)
+```
+
+(b)
+
+```{r, echo = TRUE, message=FALSE, warning=FALSE, comment=NA}
+ginv(B)
+```
+
+(c)
+
+```{r, echo = TRUE, message=FALSE, warning=FALSE, comment=NA}
+ginv(C)
+```
+
+(d)
+
+```{r, echo = TRUE, message=FALSE, warning=FALSE, comment=NA}
+ginv(t(D) %*% D)
+```
+
+12. Solve the systems of linear equations using the inverse of the coefficient matrix.
+
+(a)
+
+    2*x + y -   z =  2
+    2*x - y + 2*z = -1
+      x + y -   z =  3
+
+(b)
+
+      x1 + 2*x2 +   x3        =  2
+             x2 -   x3 + x4   = -2
+    2*x1 + 4*x2 + 3*x3        =  0
+      x1 + 2*x2 -   x3 + 2*x4 = -4
+
+13. Provide a counter-example to the statement: For any n × n invertible matrices A and B, A + B is invertible.
+
+14. Find an example of a 2 × 2 nonidentity matrix whose inverse is its transpose.
+
+15. Using the matrices in Problem #1, compute each of the following, if possible.
+
+(a) 3\*A - 2\*t(E) 
+
+(b) t(A)*B 
+
+(c) t(D)*(F + t(G))
+
+(d) 3\*t(A) - 2\*E 
+
+(e) C\*t(C) + F\*G 
+
+(f) (t(F) + G)*D
+
+16. Let A be an n × n invertible matrix.
+
+(a) Prove that for all m in N, A^m is invertible and determine a formula for its inverse in terms of inv(A). Hint: Use induction and the fact that A^(n + 1) = (A^n)*A.
+
+(b) Prove that t(A) is invertible and determine its inverse in terms of inv(A). Hint: Use Proposition 3.
+
+17. Determine inv(t(B) for the matrix B in Problem #10.
+
+18. We say that an n × n matrix A is *symmetric* provided t(A) = A; we say that A is *skew-symmetric* provided t(A) = -A.
+
+(a) Give examples of symmetric and skew-symmetric 2 × 2, 3 × 3, and 4 × 4 matrices.
+
+(b) What can you say about the main diagonal of a skew-symmetric matrix?
+
+(c) Prove that for any n × n matrix A, A + t(A), A\*t(A), and t(A)\*A are symmetric and A - t(A) is skew-symmetric.
+
+(d) Prove that any n × n can be written as the sum of a symmetric and skew-symmetric matrices. Hint: Did you do part (c) yet?

@@ -1,0 +1,168 @@
+---
+title: "MLaDM"
+author: "Robert A. Stevens"
+date: "January 31, 2017"
+output: html_document
+---
+
+# Machine learning and data mining
+
+https://en.wikipedia.org/wiki/Machine_learning
+
+https://en.wikipedia.org/wiki/Data_mining
+
+## Problems
+
+- Classification: https://en.wikipedia.org/wiki/Statistical_classification
+
+- Clustering: https://en.wikipedia.org/wiki/Cluster_analysis
+
+- Regression: https://en.wikipedia.org/wiki/Regression_analysis
+
+- Anomaly detection: https://en.wikipedia.org/wiki/Anomaly_detection
+
+- Association rules: https://en.wikipedia.org/wiki/Association_rule_learning
+
+- Reinforcement learning: https://en.wikipedia.org/wiki/Reinforcement_learning
+
+- Structured prediction: https://en.wikipedia.org/wiki/Structured_prediction 
+
+- Feature engineering: https://en.wikipedia.org/wiki/Feature_engineering
+
+- Feature learning: https://en.wikipedia.org/wiki/Feature_learning
+
+- Online learning 
+
+- Semi-supervised learning 
+
+- Unsupervised learning 
+
+- Learning to rank 
+
+- Grammar induction
+
+## Supervised learning
+
+### Classification
+
+### Regression
+
+- Decision trees 
+
+- Ensembles
+    + Bagging
+    + Boosting
+    + Random forest
+
+- k-NN 
+
+- Linear regression 
+
+- Naive Bayes 
+
+- Neural networks 
+
+- Logistic regression 
+
+- Perceptron 
+
+- Relevance vector machine (RVM) 
+
+- Support vector machine (SVM)
+
+## Clustering
+
+- BIRCH 
+
+- Hierarchical 
+
+- k-means 
+
+- Expectation-maximization (EM)
+
+- DBSCAN 
+
+- OPTICS 
+
+- Mean-shift
+
+## Dimensionality reduction
+
+- Factor analysis 
+
+- CCA 
+
+- ICA 
+
+- LDA 
+
+- NMF 
+
+- PCA 
+
+- t-SNE
+
+## Structured prediction
+
+- Graphical models
+    + Bayes net
+    + CRF
+    + HMM
+
+## Anomaly detection
+
+- k-NN 
+
+- Local outlier factor
+
+## Neural nets
+
+- Autoencoder 
+
+- Deep learning 
+
+- Multilayer perceptron 
+
+- RNN Restricted Boltzmann machine 
+
+- SOM 
+
+- Convolutional neural network
+
+## Reinforcement Learning
+
+- Q-Learning 
+
+- SARSA 
+
+- Temporal Difference (TD)
+
+## Theory
+
+- Bias-variance dilemma 
+
+- Computational learning theory 
+
+- Empirical risk minimization 
+
+- Occam learning 
+
+- PAC learning 
+
+- Statistical learning 
+
+- VC theory
+
+## Machine learning venues
+
+- NIPS 
+
+- ICML 
+
+- ML 
+
+- JMLR 
+
+- ArXiv:cs.LG
+
+## Machine learning portal:  https://en.wikipedia.org/wiki/Portal:Machine_learning

@@ -1,0 +1,169 @@
+---
+title: "gganimate cookbook"
+author: "Robert A. Stevens"
+date: "May 3, 2019"
+output: html_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(
+  echo = TRUE,
+  comment = NA
+)
+
+library(ggplot2)
+library(gganimate)
+```
+
+rstudio::conf 2019
+
+Thomas Lin Pedersen, Software Engineer @rstudio
+
+Twitter: thomasp85
+
+https://www.data-imaginist.com/slides/rstudioconf2019/
+
+## What is gganimate?
+
+- An implementation of the grammer of animated graphics
+
+- An extesion to ggplot2
+
+- Not what it was a year ago!
+
+## How do I use gganimate?
+
+**transitions:** You want your data to change
+
+**views:** You want your viewpoint to change
+
+**shadows:** You want the animation to have memory
+
+## Huh?
+
+- www.gganimate.com
+    + Getting Started Guide
+    
+- useR presentation
+    + https://youtu.be/21ZWDrTukEs
+
+## Example 1: Gapminder
+
+```{r}
+library(gapminder)
+
+gapminder
+```
+
+## Static Version
+
+```{r, fig.width=5, fig.height=5}
+p <- ggplot(
+    gapminder,
+    aes(
+      x = gdpPercap,
+      y = lifeExp,
+      size = pop,
+      colour = country
+    )
+  ) +
+  geom_point(
+    alpha = 0.7,
+    show.legend = FALSE
+  ) +
+  scale_colour_manual(values = country_colors) +
+  scale_size(range = c(2, 12)) +
+  scale_x_log10() +
+  labs(
+    x = 'GDP per capita',
+    y = 'life expectancy'
+  )
+  
+p
+```
+
+## transition_time
+
+```{r, fig.width=5, fig.height=5}
+anim <- p +
+  transition_time(year)
+
+anim
+```
+
+## Label string interpolation
+
+```{r, fig.width=5, fig.height=5}
+p +
+  transition_time(year) +
+  labs(title = 'Year: {frame_time}')
+```
+
+## view_follow
+
+```{r, fig.width=5, fig.height=5}
+p +
+  transition_time(year) +
+  labs(title = 'Year: {frame_time}') +
+  view_follow(fixed_y = TRUE)
+```
+
+## shadow_wake
+
+```{r, fig.width=5, fig.height=5}
+p +
+  transition_time(year) +
+  labs(title = 'Year: {frame_time}') +
+  shadow_wake(wake_length = 0.1, alpha = FALSE)
+```
+
+## shadow_wake
+
+```{r, fig.width=5, fig.height=5}
+p +
+  transition_time(year) +
+  labs(title = 'Year: {frame_time}') +
+  shadow_mark(alpha = 0.3, size = 0.5)
+```
+
+## Example 2: Temperature
+
+```{r, eval=FALSE}
+library(GSODR)
+library(dplyr)
+
+copenhagen <- nearest_stations(
+  LAT = 55.676098,
+  LON = 12.568337,
+  distance = 50
+)
+
+austin <- nearest_stations(
+  LAT =  30.2671530,
+  LON = -97.7430608,
+  distance = 50
+)
+
+# need to try outside of JD Firewall  
+copenhagen_temp <- get_GSOD(2018, station = copenhagen)
+austin_temp <- get_GSOD(2018, station = austin)
+
+january <- bind_rows(copenhagen_temp, austin_temp) %>%
+  dplyr::filter(MONTH == '01') %>%
+  distinct(YDAY, STNID, .keep_all = TRUE) %>%
+  dplyr::mutate(
+    location = if_else(STNID %in% copenhagen, 'Copenhagen', 'Austin')
+  )
+
+select(january, YDAY, TEMP, location, STNID)
+```
+
+## Example 3: Earthquakes
+
+
+
+
+
+
+
+

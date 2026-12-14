@@ -1,0 +1,112 @@
+# Cylinder Pressure Test Data Analysis
+
+
+## Test data
+
+Six dimensions were measured on 105 parts and the pressure test Status was recorded:
+
+* Status = 1 if passed
+
+* Status = 0 if failed
+
+```{r}
+bbdata <- read.csv("BBData.csv", header = TRUE)
+# The first 6 values
+head(bbdata)
+# The last 6 values
+tail(bbdata)
+```
+
+## Pairwise Plots
+
+The following graph shows all pairwise plots of the 6 dimensions.
+
+```{r fig.width=11, fig.height=8.5}
+library(lattice)
+splom(bbdata[2:7], groups = bbdata$Status, main = "Color by Status:  Blue = 0 (Failed), Pink = 1 (Passed)")
+```
+
+Note that some dimensions are highly correlated - why?  Also note that there are several outliers:
+
+* If possible, check to see if these measurements are accurate
+
+* Otherwise, determine if there are special causes
+
+## Logistic Regression
+
+Used to identify predictive dimensions for the binary response variable "Status"
+
+* Status = 1 if passed
+
+* Status = 0 if failed
+
+Variables were standardized, e.g., "Dim1" standardized to "SDim1" for "Standardized Dim1"
+
+```{r}
+bbdata$SDim1 <- (bbdata$Dim1 - mean(bbdata$Dim1))/sqrt(var(bbdata$Dim1))
+bbdata$SDim2 <- (bbdata$Dim2 - mean(bbdata$Dim2))/sqrt(var(bbdata$Dim2))
+bbdata$SDim3 <- (bbdata$Dim3 - mean(bbdata$Dim3))/sqrt(var(bbdata$Dim3))
+bbdata$SDim4 <- (bbdata$Dim4 - mean(bbdata$Dim4))/sqrt(var(bbdata$Dim4))
+bbdata$SDim5 <- (bbdata$Dim5 - mean(bbdata$Dim5))/sqrt(var(bbdata$Dim5))
+bbdata$SDim6 <- (bbdata$Dim6 - mean(bbdata$Dim6))/sqrt(var(bbdata$Dim6))
+# Full Model
+summary(glm(Status ~ SDim1 + SDim2 + SDim3 + SDim4 + SDim5 + SDim6, data=bbdata, family=binomial), corr=F)
+# Reduced Model
+summary(glm(Status ~ - 1 + SDim1 + SDim2 + SDim3 + SDim4 + SDim5, data=bbdata, family=binomial), corr=F)
+```
+Dimensions 1, 2, 3, 4, and 5 are statistically signficant.  There are also significant interactions among those variables that make the model even more complex.
+
+## Tree Methods
+
+Tree methods find binary splits of the data that minimze the misclassification rates.
+
+Tree diagrams are used to visualize the key variables for predicting "pass/fail" in order of importance.
+
+```{r}
+library(rpart)
+library(rpart.plot)
+set.seed(123)
+bbdata.rp <- rpart(Status ~ Dim1 + Dim2 + Dim3 + Dim4 + Dim5 + Dim6, data = bbdata, cp = 1e-6)
+bbdata.rp
+# The following plot show the classification error rate as a function of tree size
+plotcp(bbdata.rp)
+# A tree with 4 nodes has a small error rate
+bbdata.rpp <- prune(bbdata.rp, cp = 0.026)
+bbdata.rpp
+plotTitle <- "Recursive Partitioning Results for Status"
+prp(bbdata.rpp, type = 2, nn = TRUE, fallen.leaves = TRUE, faclen = 0, varlen = 0, shadow.col = "grey", 
+    branch.lty = 3, main = plotTitle)
+```
+```{r ggplot, fig.width=11, fig.height=8.5, echo=FALSE}
+library(ggplot2)
+bbdata$Status <- as.factor(bbdata$Status)
+qplot(Dim1, Dim2, data=bbdata, color=Status, size=I(4), alpha=I(1)) +
+  geom_vline(xintercept = 40.44) +
+  geom_hline(yintercept = 3.57) +
+  labs(title = paste(plotTitle)) +
+  theme_bw()
+```
+
+## Conclusions
+
+* Want Dim1 > 40.44 to get good parts
+
+* If Dim1 < 40.44, then, if Dim2 > 3.57, likely to get a good part
+
+* Dim6 also has some predictive ability - want Dim6 < 36.04
+
+## Potential Next Steps
+
+Understand the physics of these relationships.
+
+* Why are some dimensions correlated?
+
+* Why do dimensions 1, 2, and 6 help predict "pass/fail"?
+
+Control the manufacturing processes so that
+
+* Dim1 > 40.44
+
+* Dim2 > 3.57
+
+* Dim6 < 36.04

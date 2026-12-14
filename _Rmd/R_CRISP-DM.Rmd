@@ -1,0 +1,84 @@
+---
+title: "R_CRISP-DM"
+output: html_notebook
+---
+
+https://skappal7.wordpress.com/2017/02/06/useful-r-packages-that-aligns-with-the-crisp-dm-methodology/
+
+
+# Useful R Packages That aligns with the CRISP DM Methodology
+
+Posted on February 6, 2017 by skappal7
+
+As we all know CRISP DM stands for Cross Industry Standard Process for Data Mining is a process model that outlines the most common approach to tackle data driven problems. Per the poll conducted by KDNuggets in 2014 this was and "is" one of the most popular and widest used methodology. This method of gleaning insights out of the data is very dear to the industry experts and data miners.
+
+As the title suggest I will align some of the most useful R packages with this most popular and simplistic data processing model and before getting into specific packages, there is one GUI based R Package named Rattle which is very much based around these steps.
+
+Rattle's tab based interface provides a step by step flow which is a replica of the CRISP DM method. Rattle by itself may suffice the user needs for introducing data mining. However, it also provides stepping stone to a more robust and sophisticated data processing and modelling.
+
+Let's look at the typical data mining process per the CRISP DM relative to the Rattle Package:
+
+1. Problem Understanding
+2. Data Understanding
+3. Data Preparation
+4. Modeling
+5. Evaluation
+6. Deployment
+
+Below is the Rattle Tab that is setup based on the CRISP DM Method of data mining.
+
+1. Problem Understanding: This may itself end up in a minin data mining project.
+
+2. Data Understanding: Get as much data as you can then pick the most important data points.
+
+3. Data Preparation: Impute, rescale, recode or cleanup data to improve its quality. Normalize non-normal data. Set appropriate data order.
+
+4. Modeling: Rattle supports two un-supervised approaches to model building, i.e. Cluster and Association. A variety of predictive models are supported like Decision Trees, Random Forests, SVM, GLM and KNN.
+
+5. Evaluation: Rattle provides various tools to evaluate the model performance. This includes the error matrix, ROC Curves and Costs Curves, and Risk Charts.
+
+6. Deployment: Once the model is created, Deployment can range from running the model *ad hoc* to a fully automated and carefully goverend deployment environment.
+
+Now let's look at some standalone R packages based on the CRISP DM data processing methodology
+
+**CRISP-DM Main Activities and R Package Name and Functionality**
+
+1. Load Data
+
+- Use RODBC, RMySQL, RPostgresSQL, or RSQLite packages to load data from various databases
+
+- To load data from Excel files, use XLConnect or xlsx packages
+
+- To load SAS or SPSS data sets, use package Foreign
+
+2. Explore Data
+
+- ggplot2: R's famous package for making beautiful graphics. ggplot2 lets you use the grammar of graphics to build layered, customizable plots.
+
+- ggvis: Interactive, web-based graphics built with the grammar of graphics.
+
+- rgl: Interactive 3D visualizations with R
+
+- htmlwidgets: A fast way to build interactive (Javascript-based) visualizations with R. Packages that implement htmlwidgets include
+    + leaflet (maps)
+    + dygraphs (time series)
+    + DT (tables)
+    + diagrammeR (diagrams)
+    + ntwork3D (network graphs)
+    + threeJS (3D scappterplots and globes)
+
+3. Manipulate Data
+
+4. Model Data
+
+5. Evaluate Data
+
+- modEva: an R package for analyzing and evaluating GLMs with binomial distribution and a logit link function
+
+- ROCR: one of the best R packages to generate sensitivity/specificity curves and lift charts. ROCR is easy to use, with only three commands and reasonable default values for all optional parameters.
+
+Visit the CRAN - R - Project website for an exhaustive list of R Packages that fits all needs
+
+https://cran.r-project.org/web/packages/available_packages_by_name.html
+
+Happy Data Munging To All !!!

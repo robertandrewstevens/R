@@ -1,0 +1,101 @@
+---
+title: "plot-3d-topographic-map-in-r-HA"
+author: "Robert A. Stevens"
+date: "Thursday, October 01, 2015"
+output: html_document
+---
+
+Source:  http://www.r-bloggers.com/plot-3d-topographic-map-in-r/
+
+# Plot 3D Topographic Map in R
+
+## 1 function persp
+
+```{r}
+library(mvtnorm)
+library(MASS)
+
+HA <- read.csv("field_82_3.csv", header = TRUE, as.is = TRUE)
+str(HA) # delete later
+dim(HA)[1] # delete later
+
+#set.seed(5)
+#sigma <- matrix(c(4, 2, 2, 3), ncol = 2)
+x <- cbind(HA$lon, HA$lat) # rmvnorm(n = 500, mean = c(1, 2), sigma = sigma, method = "chol")
+z <- kde2d(x[ , 1], x[ , 2], n = dim(HA)[1])
+par(mar = rep(0, 4))
+persp(z, theta = 60, phi = 5, col = heat.colors(199, alpha = 1), shade = 0.4, border = NA, 
+      box = FALSE)
+```
+
+## 2 package lattice
+
+```{r}
+library(marmap)
+library(lattice)
+
+HA3d <- data.frame(V1 = HA$lon, V2 = HA$lat, V3 = HA$a)
+str(HA3d)
+HA3d <- as.bathy(HA3d)
+str(HA3d)
+wireframe(unclass(HA3d), shade = TRUE, aspect = c(1/2, 0.1), xlab = "", ylab = "", zlab = "",
+          scales = list(draw = FALSE, arrows = FALSE))
+```
+
+## 3 package rgl
+
+```{r}
+library(rgl)
+data(volcano)
+str(volcano)
+class(volcano)
+z <- 3*volcano
+str(volcano)
+
+x <- 10*(1:nrow(z))
+str(x)
+class(x)
+
+y <- 10*(1:ncol(z))
+str(y)
+class(y)
+
+zlim <- range(z)
+zlim
+
+zlen <- zlim[2] - zlim[1] + 1
+zlen
+
+colorlut <- terrain.colors(zlen, alpha = 0)
+class(colorlut)
+length(colorlut)
+
+col <- colorlut[z - zlim[1] + 1]
+length(col)
+
+open3d()
+rgl.surface(x, y, z, color = col, alpha = 1, back = "lines")
+#add the contour map in different color
+colorlut <- heat.colors(zlen, alpha = 1)
+col <- colorlut[z - zlim[1] + 1]
+rgl.surface(x, y, matrix(1, nrow(z), ncol(z)), color = col, back = "fill")
+
+
+z <- HA$a
+x <- HA$lon
+y <- HA$lat
+zlim <- range(z)
+zlen <- zlim[2] - zlim[1] + 1
+colorlut <- terrain.colors(zlen, alpha = 0)
+col <- colorlut[z - zlim[1] + 1]
+open3d()
+rgl.surface(x, y, z, color = col, alpha = 1, back = "lines")
+#add the contour map in different color
+colorlut <- heat.colors(zlen, alpha = 1)
+col <- colorlut[z - zlim[1] + 1]
+rgl.surface(x, y, matrix(1, nrow(z), ncol(z)), color = col, back = "fill")
+
+# save screen capture for display within Rmd output
+```
+
+![Figure 1.  rgl.surface ouptut](Capture3dSurfaceHA.GIF)

@@ -1,0 +1,164 @@
+---
+title: "Random Forests in R"
+author: "Robert A. Stevens"
+date: "`r Sys.Date()`"
+output: html_document
+---
+
+TO DO:
+
+1. Add links, explore, and decide whether to reproduce
+
+```{r, comment=NA}
+library(randomForest)
+library(MASS) # Package for the Boston housing dataset
+```
+
+https://datascienceplus.com/random-forests-in-r/
+
+by Anish Singh Walia
+
+Published on July 24, 2017 at 6:55 am
+
+Updated on January 25, 2018 at 12:31 am
+
+Ensemble learning is a supervised learning technique in which the basic idea is to generate multiple models on a training dataset and then simply combining (average) their output rules or their hypothesis Hx to generate a strong model, which performs very well, does not over-fit, and balances the Bias-Variance Tradeoff.
+
+The idea is that instead of producing a single complicated and complex model which might have a high variance which will lead to Overfitting or might be too simple and have a high bias which leads to under-fitting, we will generate lots of models by training on training set and at the end combine them. Such a technique is Random Forest which is a popular ensemble technique is used to improve the predictive performance of decision trees by reducing the variance in the Trees by averaging them. Decision trees are considered very simple and easily interpretable as well as understandable Modelling techniques, but a major drawback in them is that they have a poor predictive performance and poor generalization on test set. They are also referred to as weak learners which are learners which always perform better than chance and have an error less than 50 %.
+
+**NOTE**
+
+I insist the readers to try out this amazing course which also helped me a lot in writing this article on *tree based modeling in R* which will help you with learning and implementing Decision Trees in R and also advanced ensemble techniques such as bagging and Boosting to improve the accuracy of your tree. Also there is this wonderful course which teaches you about the complete Machine learning fundamentals in R called *Machine learning toolbox*. And for the Python users I am also adding link to one of the best python courses on machine learning: *Supervised learning using scikit-learn* and this wonderful course on *Deep learning in Python*.
+
+So, these are some of my personal handpicked favorite courses which helped me a lot to learn and grab machine learning concepts easily and specifically, practically apply them on various problems. So just wanted to give this side note on the resources which helped me become what I am today. I really hope these are useful to the readers too. Make sure to give them a try, definitely worth you time.
+
+## Random Forests
+
+Random forests are similar to a famous ensemble technique called Bagging but have a different tweak in it. In Random rorests the idea is to de-correlate the several trees which are generated on the different bootstrapped samples from training data. And then we simply reduce the Variance in the trees by averaging them.
+
+Averaging the trees helps us to reduce the variance and also improve the performance of decision trees on test set and eventually avoid over-fitting.
+
+The idea is to build lots of trees in such a way to make the correlation between the trees smaller.
+
+Another major difference is that we only consider a random subset of $m$ predictors each time we do a split on training examples. Whereas usually in Trees we find all the predictors while doing a split and choose best amongst them. Typically $m = sqrt(p)$, where $p$ is the number of predictors.
+
+Now it seems crazy to throw away lots of predictors, but it makes sense because the effect of doing so is that each tree uses different predictors to split data at various times. This means that 2 trees generated on same training data will have randomly different variables selected at each split, hence this is how the trees will get de-correlated and will be independent of each other. Another great thing about Random Forests and Bagging is that we can keep on adding more and more big bushy trees and that won't hurt us because at the end we are just going to average them out which will reduce the variance by the factor of the number of trees $T$ itself.
+ 
+So by doing this trick of throwing away predictors, we have de-correlated the trees and the resulting average seems a little better.
+
+## Implementation in R
+
+Load the required packages:
+
+```{r, comment=NA}
+#require(randomForest)
+#require(MASS) # Package which contains the Boston housing dataset
+#attach(Boston)
+set.seed(101)
+
+dim(Boston)
+```
+
+### Separating Training and Test Sets
+
+```{r, comment=NA}
+# training Sample with 300 observations
+train <- sample(1:nrow(Boston), 300)
+#?Boston  # to search on the dataset
+```
+
+We are going to use variable 'medv' as the Response variable, which is the Median Housing Value. We will fit 500 Trees.
+
+### Fitting the Random Forest
+
+We will use all the Predictors in the dataset.
+
+```{r, comment=NA}
+Boston.rf <- randomForest(medv ~ ., data = Boston, subset = train)
+Boston.rf
+```
+
+The above Mean Squared Error and Variance explained are calculated using *Out of Bag Error* estimation. In this 2/3 of training data is used for training and the remaining 1/3 is used to validate the trees. Also, the number of variables randomly selected at each split is 4.
+
+Plot the Error vs Number of Trees Graph:
+
+```{r, comment=NA}
+plot(Boston.rf)
+```
+
+This plot shows the error and the number of trees. We can easily notice that how the error is dropping as we keep on adding more and more trees and average them.
+ 
+### Now we can compare the Out of Bag Sample Errors and Error on Test set
+
+The above random forest model chose randomly 4 variables to be considered at each split. We could now try all possible 13 predictors which can be found at each split.
+
+```{r, comment=NA}
+oob.err <- double(13)
+test.err <- double(13)
+
+# mtry is no of Variables randomly chosen at each split
+for(mtry in 1:13) {
+  rf <- randomForest(
+    medv ~ ., 
+    data = Boston, 
+    subset = train,
+    mtry = mtry,
+    ntree = 400
+  ) 
+  
+  oob.err[mtry] <- rf$mse[400] # Error of all Trees fitted
+  
+  pred <- predict(rf, Boston[-train, ]) # Predictions on Test Set for each Tree
+  
+  test.err[mtry] <- with(Boston[-train, ], mean((medv - pred)^2)) # Mean Squared Test Error
+  
+  cat( mtry, " ") # printing the output to the console
+}
+```
+
+Test error:
+
+```{r, comment=NA}
+test.err
+```
+
+Out of Bag Error estimates:
+
+```{r, comment=NA}
+oob.err
+```
+
+What happens is that we are growing 400 trees for 13 times for all 13 predictors.
+
+### Plotting both Test Error and Out of Bag Error
+
+```{r, comment=NA}
+matplot(
+  1:mtry, 
+  cbind(oob.err, test.err), 
+  pch = 19, 
+  col = c("red", "blue"),
+  type = "b", 
+  ylab = "Mean Squared Error",
+  xlab = "Number of Predictors Considered at each Split"
+)
+
+legend(
+  "topright",
+  legend = c("Out of Bag Error", "Test Error"), 
+  pch = 19, 
+  col = c("red", "blue")
+)
+```
+
+Now what we observe is that the red line is the Out of Bag Error estimate and the blue line is the error calculated on test set. Both curves are quite smooth and the error estimates are somewhat correlated too. The error tends to be minimized at around $mtry = 4$.
+
+On the extreme right hand side of the above plot, we considered all possible 13 predictors at each split, which is only bagging.
+
+## Conclusion
+
+Now in this article, I gave a simple overview of random forests and how they differ from other ensemble learning techniques and also learned how to implement such complex and strong modeling technique in R with a simple package `randomForest`. Random forests are a very nice technique to fit a more accurate Model by averaging lots of decision trees and reducing the Variance and avoiding over-fitting problem in trees. Decision trees themselves are poor performance wise, but when used with ensemble techniques like bagging, random forests, etc., their predictive performance is improved a lot. Now obviously there are various other packages in R which can be used to implement Random Forests.
+
+I hope the tutorial is enough to get you started with implementing random forests in R or at least understand the basic idea behind how this amazing technique works.
+
+Thanks for reading the article and make sure to like and share it.

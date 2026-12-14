@@ -1,0 +1,200 @@
+---
+title: "ISLR6-08 Lab"
+author: "Robert A. Stevens"
+date: "6/5/2017"
+output: html_document
+---
+
+```{r, comment=NA}
+library(tree)
+library(ISLR)
+library(MASS)
+library(randomForest)
+library(gbm)
+```
+
+*An Introduction to Statistical Learning with Applications in R*
+
+by Gareth James, Daniela Witten, Trevor Hastie and Robert Tibshirani
+
+# 8 Tree-Based Methods
+
+## 8.3 Lab: Decision Trees
+
+### 8.3.1 Fitting Classification Trees
+
+```{r, comment=NA}
+#library(tree)
+```
+
+```{r, comment=NA}
+#library(ISLR)
+#attach(Carseats)
+Carseats$High <- as.factor(ifelse(Carseats$Sales <= 8, "No", "Yes"))
+```
+
+```{r, comment=NA}
+#Carseats <- data.frame(Carseats, High)
+```
+
+```{r, comment=NA}
+tree.carseats <- tree(High ~ . -Sales, data = Carseats)
+```
+
+```{r, comment=NA}
+summary(tree.carseats)
+```
+
+```{r, comment=NA}
+plot(tree.carseats)
+text(tree.carseats, pretty = 0)
+```
+
+```{r, comment=NA}
+tree.carseats
+```
+
+```{r, comment=NA}
+set.seed(2)
+train <- sample(1:nrow(Carseats), 200)
+Carseats.test <- Carseats[-train, ]
+High.test <- Carseats$High[-train]
+tree.carseats <- tree(High ~ . -Sales, Carseats, subset = train)
+tree.pred <- predict(tree.carseats, Carseats.test, type = "class")
+table(tree.pred, High.test)
+(86 + 57)/200
+```
+
+```{r, comment=NA}
+set.seed(3)
+cv.carseats <- cv.tree(tree.carseats, FUN = prune.misclass)
+names(cv.carseats)
+cv.carseats
+```
+
+```{r, comment=NA}
+par(mfrow = c(1, 2))
+plot(cv.carseats$size, cv.carseats$dev, type = "o")
+plot(cv.carseats$k, cv.carseats$dev, type = "o")
+```
+
+```{r, comment=NA}
+prune.carseats <- prune.misclass(tree.carseats, best = 9)
+plot(prune.carseats)
+text(prune.carseats, pretty = 0)
+```
+
+```{r, comment=NA}
+tree.pred <- predict(prune.carseats, Carseats.test, type = "class")
+table(tree.pred ,High.test)
+(94 + 60)/200
+```
+
+```{r, comment=NA}
+prune.carseats <- prune.misclass(tree.carseats, best = 15)
+plot(prune.carseats)
+text(prune.carseats, pretty = 0)
+tree.pred <- predict(prune.carseats, Carseats.test, type = "class")
+table(tree.pred, High.test)
+(86 + 62)/200 
+```
+
+### 8.3.2 Fitting Regression Trees
+
+```{r, comment=NA}
+#library(MASS)
+set.seed(1)
+train <- sample(1:nrow(Boston), nrow(Boston)/2)
+tree.boston <- tree(medv ~ ., Boston, subset = train)
+summary(tree.boston)
+```
+
+```{r, comment=NA}
+plot(tree.boston)
+text(tree.boston, pretty = 0)
+```
+
+```{r, comment=NA}
+cv.boston <- cv.tree(tree.boston)
+plot(cv.boston$size, cv.boston$dev, type = 'o')
+```
+
+```{r, comment=NA}
+prune.boston <- prune.tree(tree.boston, best = 5)
+plot(prune.boston)
+text(prune.boston, pretty = 0)
+```
+
+```{r, comment=NA}
+yhat <- predict(tree.boston, newdata = Boston[-train, ])
+boston.test <- Boston[-train, "medv"]
+plot(yhat, boston.test)
+abline(0, 1)
+mean((yhat - boston.test)^2)
+```
+
+### 8.3.3 Bagging and Random Forests
+
+```{r, comment=NA}
+#library(randomForest)
+set.seed(1)
+bag.boston <- randomForest(medv ~ ., data = Boston, subset = train, mtry = 13, importance = TRUE)
+bag.boston
+```
+
+```{r, comment=NA}
+yhat.bag <- predict(bag.boston, newdata = Boston[-train, ])
+plot(yhat.bag, boston.test)
+abline(0, 1)
+mean((yhat.bag - boston.test)^2)
+```
+
+```{r, comment=NA}
+bag.boston <- randomForest(medv ~ ., data = Boston, subset = train, mtry = 13, ntree = 25)
+yhat.bag <- predict(bag.boston, newdata = Boston[-train, ])
+mean((yhat.bag - boston.test)^2) 
+```
+
+```{r, comment=NA}
+set.seed(1)
+rf.boston <- randomForest(medv ~ ., data = Boston, subset = train, mtry = 6, importance = TRUE)
+yhat.rf <- predict(rf.boston, newdata = Boston[-train, ])
+mean((yhat.rf - boston.test)^2)
+```
+
+```{r, comment=NA}
+importance(rf.boston)
+```
+
+```{r, comment=NA}
+varImpPlot (rf.boston)
+```
+
+### 8.3.4 Boosting
+
+```{r, comment=NA}
+#library(gbm)
+set.seed(1)
+boost.boston <- gbm(medv ~ ., data = Boston[train, ], distribution = "gaussian", n.trees = 5000, interaction.depth = 4)
+```
+
+```{r, comment=NA}
+summary(boost.boston)
+```
+
+```{r, comment=NA}
+par(mfrow = c(1, 2)) 
+plot(boost.boston, i = "rm") 
+plot(boost.boston, i = "lstat")
+```
+
+```{r, comment=NA}
+yhat.boost <- predict(boost.boston, newdata = Boston[-train, ], n.trees = 5000)
+mean((yhat.boost - boston.test)^2)
+```
+
+```{r, comment=NA}
+boost.boston <- gbm(medv ~ ., data = Boston[train, ], distribution = "gaussian", n.trees = 5000, interaction.depth = 4, shrinkage = 0.2, verbose = FALSE)
+yhat.boost <- predict(boost.boston, newdata = Boston[-train, ], n.trees = 5000)
+mean((yhat.boost - boston.test)^2) 
+```

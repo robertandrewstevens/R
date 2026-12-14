@@ -1,0 +1,136 @@
+---
+title: "Linear Mixed Effects Models in Agriculture"
+author: "Robert A. Stevens"
+date: "August 14, 2017"
+output: html_document
+---
+
+```{r, comment=NA}
+
+```
+
+http://r-video-tutorial.blogspot.com/2017/07/linear-mixed-effects-models-in.html
+
+Monday, 10 July 2017
+
+This post was originally part of my previous post about linear models. However, I later decided to split it into several texts because it was effectively too long and complex to navigate.
+
+If you struggle to follow the code in this page please refer to this post (for example for the necessary packages): Linear Models (lm, ANOVA and ANCOVA) in Agriculture http://r-video-tutorial.blogspot.co.uk/2017/06/linear-models-anova-glms-and-mixed.html
+
+## Linear Mixed-Effects Models
+
+This class of models is used to account for more than one source of random variation. For example, assume we have a dataset where we are trying to model yield as a function of nitrogen levels. However, the data were collected in many different farms. In this case, each farm would need to be consider a cluster and the model would need to take this clustering into account. Another common set of experiments where linear mixed-effects models are used is repeated measures, where time provides an additional source of correlation between measures. For these models we do not need to worry about the assumptions from previous models, since these are very robust against all of them. For example, for unbalanced design with blocking, probably these methods should be used instead of the standard ANOVA.
+
+At the beginning on this tutorial we explored the equation that supports linear model:
+
+    Y = B0 + B1*X + e
+
+This equation can be divided into two components, the fixed and random effects. For fixed effect we refer to those variables we are using to explain the model. These may be factorial (in ANOVA), continuous or a mixed of the two (ANCOVA) and they can also be the blocks used in our design. The other component in the equation is the random effect, which provides a level of uncertainty that it is difficult to account for in the model. For example, when we work with yield we might see differences between plants grown from similar soils and conditions. These may be related to the seeds or to other factors and are part of the within-subject variation that we cannot explain.
+
+There are times however where in the data there are multiple sources of random variation. For example, data may be clustered in separate fields or separate farms. This will provide an additional source of random variation that needs to be taken into account in the model. To do so the standard equation can be amended in the following way:
+
+    Y = B0 + B1*X + u + e
+
+This is referred to as a random intercept model, where the random variation is split into a cluster specific variation u and the standard error term. Effectively, this model assumes that each cluster will only have an effect on the slope of the linear model. In other word, we assume that data collected at different farm will have the same correlation pattern but will be shifted, see image below (source: Mixed Models):
+
+![](g1096.png)
+
+A more complex form, that is normally used for repeated measures is the random slope and intercept model:
+
+    Y = B0 + B1*X + u + v*T + e
+
+Where we add a new source of random variation v related to time T. In this case we assume that the random variation happends not only by changing the intercept of the linear model, but also its slope. The image below from the same website should again clarify things:
+
+![](g1097.png)
+
+As a general rule we can use plotting to determine if and what random effects to use for modelling our data. In the examples above, a simple xy plot with colour would provide a lot of information. Alternatively, we could use the plotting method with ggplot2 and the function facet_wrap to divide our scatterplots by factors and see if there are changes only in intercept or also slope.
+
+### Random Intercept Model for Clustered Data
+
+In the following examples we will use the function lme in the package nlme, so please install and/or load the package first. For this example we are using the same dataset lasrosas.corn from package agridat we used in the previous post Linear Models in Agriculture
+
+Just to explain the syntax to use linear mixed-effects model in R for cluster data, we will assume that the factorial variable rep in our dataset describes some clusters. To fit a mixed-effects model we are going to use the function lme from the package nlme. This function can work with unbalanced designs:
+
+> lme1 = lme(yield ~ nf + bv * topo, random= ~1|rep, data=dat)  
+
+The syntax is very similar to all the models we fitted before, with a general formula describing our target variable yield and all the treatments, which are the fixed effects of the model. Then we have the option random, which allows us to include an additional random component for the clustering factor rep. In this case the ~1 indicates that the random effect will be associated with the intercept.
+
+Once again we can use the function summary to explore our results:
+
+ > summary(lme1)  
+
+We can also use the function Anova to display the ANOVA table:
+
+ > Anova(lme2, type=c("III"))  
+
+We might be interested in understanding if fitting a more complex model provides any advantage in terms of accuracy, compared with a model where no additional random effect is included. To do so we can compare this new model with mod6, which we created with the gls function and includes the same treatment structure.  We can do that with the function anova , specifying both models:
+
+ > anova(lme1, mod6)  
+
+As you can see there is a decrease in AIC for the model fitted with lme, and the difference is significant (p-value below 0.05). Therefore this new model where clustering is accounted for is better than the one without an additional random effect, even though only slightly. In this case we would need to decide if fitting a more complex model (which is probably more difficult to explain to readers) is the best way.
+
+Another way to assess the accuracy of GLS and Mixed Effects Models is through the use of pseudo R squared, which are indexes that can be interpreted as the normal R-Squared but calculated in different ways, since in these more complex models we do not calculate the sum of squares.
+There are two important functions for this, both included in the package MuMIn:
+
+ > library(MuMIn)  
+ > r.squaredLR(mod6)  
+ > r.squaredGLMM(lme1)
+
+The first function r.squaredLR can be used for GLS models and provides both and R-Squared and an Adjusted R-Squared. The second function, r.squaredGLMM, is specific for mixed-effects models and provides two measures: R2m and R2c. The first reports the R2 of the model with just fixed effects, while the second the R squared of the full model.
+
+In this case we can see again that the R squared are similar between models, and most importantly R2c is only slightly different compared to R2m, which means that including random effects does not improve the accuracy.
+
+### Random Intercept and Slope for repeated measures
+
+If we collected data at several time steps we are looking at a repeated measures analysis, which is most cases can be treated as mixed random slope and intercept model. Again, we cannot just assume that because we have collected data over time we have a random slope and intercept, we always need to do some plotting first and take a closer look at our data. In cases like this where we are dealing with a factorial variable, we may be forced to rely on barcharts, divided by years. In such cases it may be difficult to understand whether we need a model this complex. So it may be that the only way is to just compare different models with anova (this function can be used with more than 2 models if needed).
+
+The code to create such a model is the following:
+
+ > lme2 = lme(yield ~ nf + bv * topo + year, random= ~year|rep, data=dat)  
+ > summary(lme2)
+ > Anova(lme2, type=c("III"))  
+
+The syntax is very similar to what we wrote before, except that now the random component includes both time and clusters. Again we can use summary to get more info about the model. We can also use again the function anova to compare this with the previous model:
+
+ > anova(lme1, lme2)  
+
+From this output it is clear that the new model is better that the one before and their difference in highly significant. If this happens it is generally better to adopt the more complex model.
+
+We can extract only the effects for the random components using the function ranef:
+
+ > ranef(lme2)  
+
+This tells us the changes in yield for each cluster and time step.
+
+We can also do the same for the fixed effects, and this will return the coefficients of the model:
+
+ > fixef(lme2)  
+
+To have an idea of their confidence interval we can use the function intervals:
+
+ > intervals(lme2, which = "fixed")  
+
+## Syntax with lme4
+
+Another popular package to perform mixed-effects models we could also use the package lme4 and the function lmer.
+
+For example, to fit the model with random intercept (what we called lme1) we would use the following syntax in lme4:
+
+ > lmer1 = lmer(yield ~ nf + bv * topo + (1|rep), data=dat)  
+ > summary(lmer1)  
+
+There are several differences between nlme and lme4 and I am not sure which is actually better. What I found is that probably lme4 is the most popular, but nlme is used for example to fit generalized addictive mixed effects models in the package mgcv. For this reason probably the best thing would be to know how to use both packages.
+
+As you can see from the summary above, in this table there are no p-values, so it is a bit difficult to know which levels are significant for the model. We can solve this by installing and/or loading the package lmerTest. If we load lmerTest and run again the same function we would obtain the following summary table:
+
+ > lmer1 = lmer(yield ~ nf + bv * topo + (1|rep), data=dat)  
+ > summary(lmer1)  
+
+As you can see now the p-values are showing and we can assess the significance for each term.
+
+Clearly, all the functions we used above for the function lme can be used also with the package lme4 and lmerTest. For example, we can produce the anova table with the function anova or compute the R Squared with the function r.squaredGLMM.
+
+
+When we are dealing with random slope and intercept we would use the following syntax:
+
+ lmer2 = lmer(yield ~ nf + bv * topo + year + (year|rep), data=dat)  

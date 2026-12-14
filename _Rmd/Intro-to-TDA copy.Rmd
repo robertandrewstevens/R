@@ -1,0 +1,474 @@
+---
+title: "Intro-to-TDA"
+author: "Robert A. Stevens"
+date: "April 15, 2016"
+output: html_document
+---
+
+```{r, comment=NA}
+library(TDA)
+```
+
+https://cran.r-project.org/web/packages/TDA/vignettes/article.pdf
+
+# Introduction to the R package TDA
+
+Brittany T. Fasy, Jisu Kim, Fabrizio Lecci and Clement Maria
+
+In collaboration with the CMU TopStat Group
+
+**Abstract**
+
+We present a short tutorial and introduction to using the R package TDA, which provides some tools for Topological Data Analysis. In particular, it includes implementations of functions that, given some data, provide topological information about the underlying space, such as the distance function, the distance to a measure, the kNN density estimator, the kernel density estimator, and the kernel distance. The salient topological features of the sublevel sets (or superlevel sets) of these functions can be quantified with persistent homology. We provide an R interface for the efficient algorithms of the C++ libraries GUDHI, Dionysus and PHAT, including a function for the persistent homology of the Rips filtration, and one for the persistent homology of sublevel sets (or superlevel sets) of arbitrary functions evaluated over a grid of points. The significance of the features in the resulting persistence diagrams can be analyzed with functions that implement the methods discussed in ?, ? and ?. The R package TDA also includes the implementation of an algorithm for density clustering, which allows us to identify the spatial organization of the probability mass associated to a density function and visualize it by means of a dendrogram, the cluster tree.
+
+*Keywords*: Topological Data Analysis, Persistent Homology, Density Clustering.
+
+## 1. Introduction
+
+Topological Data Analysis (TDA) refers to a collection of methods for finding topological structure in data (?). Recent advances in computational topology have made it possible to actually compute topological invariants from data. The input of these procedures typically takes the form of a point cloud, regarded as possibly noisy observations from an unknown lower-dimensional set S whose interesting topological features were lost during sampling. The output is a collection of data summaries that are used to estimate the topological features of S.
+
+One approach to TDA is persistent homology (?), a method for studying the homology at multiple scales simultaneously. More precisely, it provides a framework and efficient algorithms to quantify the evolution of the topology of a family of nested topological spaces. Given a real-valued function f, such as the ones described in Section 2, persistent homology describes how the topology of the lower level sets {x : f(x) <= t} (or superlevel sets {x : f(x) >= t}) changes as t increases from -infinity to infinity (or decreases from infinity to -infinity). This information is encoded in the persistence diagram, a multiset of points in the plane, each corresponding to the birth and death of a homological feature that existed for some interval of t.
+
+This paper is devoted to the presentation of the R package TDA, which provides a user-friendly interface for the efficient algorithms of the C++ libraries GUDHI (?), Dionysus (?), and PHAT (?).
+
+In Section 2, we describe how to compute some widely studied functions that, starting from a point cloud, provide some topological information about the underlying space: the distance function (distFct), the distance to a measure function (dtm), the k Nearest Neighbor density estimator (knnDE), the kernel density estimator (kde), and the kernel distance (kernelDist). Section 3 is devoted to the computation of persistence diagrams: the function gridDiag can be used to compute persistent homology of sublevel sets (or superlevel sets) of functions evaluated over a grid of points; the function ripsDiag returns the persistence diagram of the Rips filtration built on top of a point cloud.
+
+One of the key challenges in persistent homology is to find a way to isolate the points of the persistence diagram representing the topological noise. Statistical methods for persistent homology provide an alternative to its exact computation. Knowing with high confidence that an approximated persistence diagrams is close to the true-computationally infeasible-diagram is often enough for practical purposes. ?, ?, and ? propose several statistical methods to construct confidence sets for persistence diagrams and other summary functions that allow us to separate topological signal from topological noise. The methods are implemented in the TDA package and described in Section 3.
+
+Finally, the TDA package provides the implementation of an algorithm for density clustering. This method allows us to identify and visualize the spatial organization of the data, without specific knowledge about the data generating mechanism and in particular without any a priori information about the number of clusters. In Section 4, we describe the function clusterTree, that, given a density estimator, encodes the hierarchy of the connected components of its superlevel sets into a dendrogram, the cluster tree (??).
+
+## 2. Distance Functions and Density Estimators
+
+As a first toy example to using the TDA package, we show how to compute distance functions and density estimators over a grid of points. The setting is the typical one in TDA: a set of points X = {x[1], ..., x[n]} subset R^d has been sampled from some distribution P and we are interested in recovering the topological features of the underlying space by studying some functions of the data. The following code generates a sample of 400 points from the unit circle and constructs a grid of points over which we will evaluate the functions.
+
+```{r, comment=NA}
+X <- circleUnif(400)
+Xlim <- c(-1.6, 1.6)
+Ylim <- c(-1.7, 1.7)
+by <- 0.065
+Xseq <- seq(Xlim[1], Xlim[2], by = by)
+Yseq <- seq(Ylim[1], Ylim[2], by = by)
+Grid <- expand.grid(Xseq, Yseq)
+```
+
+The TDA package provides implementations of the following functions:
+
+- The distance function is defined for each y in R^d as D(y) = inf(||x - y||^2, z in x) and is computed for each point of the Grid with the following code:
+
+```{r, comment=NA}
+distance <- distFct(X = X, Grid = Grid)
+```
+
+- Given a probability measure P, the distance to measure (DTM) is defined for each y in R^d as
+
+where Gy(t) = P(||X - y|| <= t) and 0 < m0 < 1 is a smoothing parameter. The DTM can be seen as a smoothed version of the distance function. For more details see ?. Given X = {x[1], ..., x[n]}, the empirical version of the DTM is
+
+where k = dm0ne and Nk(y) is the set containing the k nearest neighbors of y among x[1], ..., x[n]. The DTM is computed for each point of the Grid with the following code:
+
+```{r, comment=NA}
+m0 <- 0.1
+DTM <- dtm(X = X, Grid = Grid, m0 = m0)
+```
+
+- The k Nearest Neighbor density estimator, for each y in R^d, is defined as
+
+where v[n] is the volume of the Euclidean d dimensional unit ball and r[k]^d(x) is the Euclidean distance form point x to its kth closest neighbor among the points of X. It is computed for each point of the Grid with the following code:
+
+```{r, comment=NA}
+k <- 60
+kNN <- knnDE(X = X, Grid = Grid, k = k)
+```
+
+- The Gaussian Kernel Density Estimator (KDE), for each y in R^d, is defined as
+
+where h is a smoothing parameter. It is computed for each point of the Grid with the following code:
+
+```{r, comment=NA}
+h <- 0.3
+KDE <- kde(X = X, Grid = Grid, h = h)
+```
+
+- The Kernel distance estimator, for each y in R^d, is defined as
+
+where K[h](x, y) = exp(-||x - y||^2/(2h^2) is the Gaussian Kernel with smoothing parameter h. The Kernel distance is computed for each point of the Grid with the following code:
+
+```{r, comment=NA}
+h <- 0.3
+Kdist <- kernelDist(X = X, Grid = Grid, h = h)
+```
+
+For this 2 dimensional example, we can visualize the functions using persp form the graphics package. For example the following code produces the KDE plot in **Figure 1**:
+
+```{r, comment=NA}
+par(mfrow = c(1, 1), pty = "s")
+
+M <- data.frame(x = X[ , 1], y = X[ , 2])
+M$z <- with(M, x^2 + y^2)
+sample <- subset(M, z == 1)
+plot(y ~ x, sample, main = "Sample X", xlab = "", ylab = "")
+
+persp(Xseq, Yseq,
+      matrix(distance, ncol = length(Yseq), nrow = length(Xseq)), 
+      xlab = "", ylab = "", zlab = "", 
+      theta = -20, phi = 35, ltheta = 50,
+      col = 2, border = NA, main = "Distance Function", d = 0.5, scale = FALSE,
+      expand = 3, shade = 0.9)
+
+persp(Xseq, Yseq,
+      matrix(DTM, ncol = length(Yseq), nrow = length(Xseq)), 
+      xlab = "", ylab = "", zlab = "", 
+      theta = -20, phi = 35, ltheta = 50,
+      col = 2, border = NA, main = "DTM", d = 0.5, scale = FALSE,
+      expand = 3, shade = 0.9)
+
+persp(Xseq, Yseq,
+      matrix(kNN, ncol = length(Yseq), nrow = length(Xseq)), 
+      xlab = "", ylab = "", zlab = "", 
+      theta = -20, phi = 35, ltheta = 50,
+      col = 2, border = NA, main = "kNN", d = 0.5, scale = FALSE,
+      expand = 3, shade = 0.9)
+
+persp(Xseq, Yseq,
+      matrix(KDE, ncol = length(Yseq), nrow = length(Xseq)), 
+      xlab = "", ylab = "", zlab = "", 
+      theta = -20, phi = 35, ltheta = 50,
+      col = 2, border = NA, main = "KDE", d = 0.5, scale = FALSE,
+      expand = 3, shade = 0.9)
+
+persp(Xseq, Yseq,
+      matrix(Kdist, ncol = length(Yseq), nrow = length(Xseq)), 
+      xlab = "", ylab = "", zlab = "", 
+      theta = -20, phi = 35, ltheta = 50,
+      col = 2, border = NA, main = "Kernel Distance", d = 0.5, scale = FALSE,
+      expand = 3, shade = 0.9)
+```
+
+**Figure 1:** distance functions and density estimators evaluated over a grid of points.
+
+### 2.1. Bootstrap Confidence Bands
+
+We can construct a (1 - alpha) confidence band for a function using the bootstrap algorithm, which we briefly describe using the kernel density estimator:
+
+1. Given a sample X = {x[1], ..., x[n]}, compute the kernel density estimator p[h];
+
+2. Draw X\* = {x[1]\*, ..., x[n]\*} from X = {x[1], ..., x[n]} (with replacement), and compute Theta\* = sqrt(n)||p\*[h] - p[h](x)||[infinity], where p\*[h] is the density estimator computed using X\*;
+
+3. Repeat the previous step B times to obtain Theta\*[1], ..., Theta\*[B];
+
+4. Compute q[alpha] = inf{q : (1/B)\*sum(I(Theata\*[j] >= q) <= alpha, j = 1:B)};
+
+5. The (1 - alpha) confidence band for E(p[h]) is [p[h] - q(alpha)/sqrt(n), p[h] + q(alpha)/sqrt(n)].
+
+? and ? prove the validity of the bootstrap algorithm for kernel density estimators, distance to measure, and kernel distance, and use it in the framework of persistent homology. The bootstrap algorithm is implemented in the function bootstrapBand, which provides the option of parallelizing the algorithm (parallel = TRUE) using the package parallel. The following code computes a 90% confidence band for E(p[h]), showed in **Figure 2**.
+
+```{r, comment=NA}
+band <- bootstrapBand(X = X, FUN = kde, Grid = Grid, B = 100,
+                      parallel = FALSE, alpha = 0.1, h = h)
+```
+
+**Figure 2:** the 90% confidence band for E(p[h]) has the form [p[h] - q(alpha)/sqrt(n), p[h] + q(alpha)/sqrt(n)]. The plot on the right shows a section of the functions: the red surface is the KDE p[h]; the pink surfaces are l and u.
+
+## 3. Persistent Homology
+
+We provide an informal description of the implemented methods of persistent homology. We assume the reader is familiar with the basic concepts and, for a rigorous exposition, we refer to the textbook ?.
+
+### 3.1. Persistent Homology Over a Grid
+
+In this section, we describe how to use the gridDiag function to compute the persistent homology of sublevel (and superlevel) sets of the functions described in Section 2. The function gridDiag evaluates a given real valued function over a triangulated grid, constructs a filtration of simplices using the values of the function, and computes the persistent homology of the filtration. From version 1.2, gridDiag works in arbitrary dimension. The core of the function is written in C++ and the user can choose to compute persistence diagrams using either the Dionysus library or the PHAT library.
+
+The following code computes the persistent homology of the superlevel sets (sublevel=FALSE) of the kernel density estimator (FUN = kde, h = 0.3) using the point cloud stored in the matrix X from the previous example. The same code would work for the other functions defined in Section 2 (it is sufficient to replace kde and its smoothing parameter h with another function and the corresponding parameter). The function gridDiag returns an object of the class "diagram". The other inputs are the features of the grid over which the kde is evaluated (lim and by), the smoothing parameter h, and a logical variable that indicates whether a progress bar should be printed (printProgress).
+
+```{r, comment=NA}
+Diag <- gridDiag(X = X, FUN = kde, h = 0.3, lim = cbind(Xlim, Ylim),
+                 by = by, sublevel = FALSE, library = "Dionysus",
+                 printProgress = FALSE)
+```
+
+We plot the data and the diagram, using the function plot, implemented as a standard S3 method for objects of the class "diagram". The following command produces the third plot in **Figure 3**.
+
+```{r, comment=NA}
+par(pty = "s")
+plot(Diag[["diagram"]], band = 2*band[["width"]], main = "KDE Diagram")
+```
+
+**Figure 3:** The plot on the right shows the persistence diagram of the superlevel sets of the KDE. Black points represent connected components and red triangles represent loops. The features are born at high levels of the density and die at lower levels. The pink 90% confidence band separates significant features from noise.
+
+The option band = 2\*band$width produces a pink confidence band for the persistence diagram, using the confidence band constructed for the corresponding kernel density estimator in the previous section. The features above the band can be interpreted as representing significant homological features, while points in the band are not significantly different from noise. The validity of the bootstrap confidence band for persistence diagrams of KDE, DTM, and Kernel Distance derive from the Stability Theorem (?) and is discussed in detail in ? and ?. The function plot for the class "diagram" provide the options of rotating the diagram (rotated = TRUE), drawing the barcode in place of the diagram (barcode = TRUE), as well as other standard graphical options. See **Figure 4**.
+
+```{r, comment=NA}
+par(mfrow = c(1, 2), mai = c(0.8, 0.8, 0.3, 0.1), pty = "s")
+plot(Diag[["diagram"]], rotated = TRUE, band = band[["width"]], main = "Rotated Diagram")
+plot(Diag[["diagram"]], barcode = TRUE, main = "Barcode")
+```
+
+**Figure 4:** Rotated Persistence Diagram and Barcode
+
+### 3.2. Rips Diagrams
+
+The Vietoris-Rips complex R(X, e) consists of simplices with vertices in X = {x[1], ..., x[n]} subset Rd and diameter at most ". In other words, a simplex is included in the complex if each pair of vertices in sigma is at most e apart. The sequence of Rips complexes obtained by gradually increasing the radius e creates a filtration. The ripsDiag function computes the persistence diagram of the Rips filtration built on top of a point cloud. The user can choose to compute the Rips persistence diagram using either the C++ library GUDHI, or Dionysus.
+
+The following code generates 60 points from two circles:
+
+```{r, comment=NA}
+Circle1 <- circleUnif(60)
+Circle2 <- circleUnif(60, r = 2) + 3
+Circles <- rbind(Circle1, Circle2)
+```
+
+We specify the limit of the Rips filtration and the max dimension of the homological features we are interested in (0 for components, 1 for loops, 2 for voids, etc.):
+
+```{r, comment=NA}
+maxscale <- 5 # limit of the filtration
+maxdimension <- 1 # components and loops
+```
+
+and we generate the persistence diagram:
+
+```{r, comment=NA}
+Diag <- ripsDiag(X = Circles, maxdimension, maxscale, library = "GUDHI", printProgress = FALSE)
+```
+
+Alternatively, using the option dist = "arbitrary" in ripsDiag(), the input X can be an n x n matrix of distances. This option is useful when the user wants to consider a Rips filtration constructed using an arbitrary distance and is currently only available for the option library = "Dionysus".
+
+Finally we plot the data and the the diagram:
+
+```{r, comment=NA}
+par(mfrow = c(1, 2), mai=c(0.8, 0.8, 0.3, 0.3), pty = "s")
+plot(Circles, pch = 16, xlab = "", ylab = "")
+plot(Diag[["diagram"]])
+```
+
+**Figure 5:** Rips persistence diagram. Black points represent connected components and red triangles represent loops.
+
+### 3.3. Bottleneck and Wasserstein Distances
+
+Standard metrics for measuring the distance between two persistence diagrams are the bottleneck distance and the pth Wasserstein distance (?). The TDA package includes the functions bottleneck and wasserstein, which are R wrappers of the functions "bottleneck distance" and "wasserstein distance" of the C++ library Dionysus.
+
+We generate two persistence diagrams of the Rips filtrations built on top of the two (separate) circles of the previous example,
+
+```{r, comment=NA}
+Diag1 <- ripsDiag(Circle1, maxdimension = 1, maxscale = 5)
+Diag2 <- ripsDiag(Circle2, maxdimension = 1, maxscale = 5)
+```
+
+and we compute the bottleneck distance and the 2nd Wasserstein distance between the two diagrams. In the following code, the option dimension=1 specifies that the distances between diagrams are computed using only one dimensional features (loops).
+
+```{r, comment=NA}
+print(bottleneck(Diag1[["diagram"]], Diag2[["diagram"]], dimension = 1))
+print(wasserstein(Diag1[["diagram"]], Diag2[["diagram"]], p = 2, dimension = 1))
+```
+
+### 3.4. Landscapes and Silhouettes
+
+Persistence landscapes and silhouettes are real-valued functions that further summarize the information contained in a persistence diagram. They have been introduced and studied in ?, ?, and ?. We briefly introduce the two functions.
+
+Landscape. The persistence landscape is a collection of continuous, piecewise linear functions lambda: Z+ x R -> R that summarizes a persistence diagram. To define the landscape, consider the set of functions created by tenting each point p = (x, y) = ((b + d/2, (d - b)/2) representing a birth-death pair (b, d) in the persistence diagram D as follows:
+
+We obtain an arrangement of piecewise linear curves by overlaying the graphs of the functions {Lambda[p]}[p]; see **Figure 6** (left). The persistence landscape of D is a summary of this arrangement. Formally, the persistence landscape of D is the collection of functions
+
+where kmax is the kth largest value in the set; in particular, 1max is the usual maximum function; see **Figure 6** (middle).
+
+Silhouette. Consider a persistence diagram with N off diagonal points ({(bj, dj)}, j = 1:N). For every 0 < p < 1 we define the power-weighted silhouette
+
+The value p can be thought of as a trade-off parameter between uniformly treating all pairs in the persistence diagram and considering only the most persistent pairs. Specifically, when p is small, Psi(t)^(p) is dominated by the effect of low persistence features. Conversely, when p is large, Psi(t)^(p) is dominated by the most persistent features; see **Figure 6** (right).
+
+Triangles
+1st Landscape
+Silhouette p = 1
+
+**Figure 6:** Left: we use the rotated axes to represent a persistence diagram D. A feature (b, d) in D is represented by the point ((b + d)/2, (d - b)/2) (pink). In words, the x-coordinate is the average parameter value over which the feature exists, and the y-coordinate is the half-life of the feature. Middle: the blue curve is the landscape lambda(1, .). Right: the blue curve is the silhouette Psi(.)^(1).
+
+The landscape and silhouette functions can be evaluated over a one-dimensional grid of points tseq using the functions landscape and silhouette. In the following code, we use the persistence diagram from **Figure 5** to construct the corresponding landscape and silhouette for one-dimensional features (dimension = 1). The option KK = 1 specifies that we are interested in the 1st landscape function, and p = 1 is the power of the weights in the definition of the silhouette function.
+
+```{r, comment=NA}
+tseq <- seq(0, maxscale, length = 1000) # domain
+Land <- landscape(Diag[["diagram"]], dimension = 1, KK = 1, tseq)
+Sil <- silhouette(Diag[["diagram"]], p = 1, dimension = 1, tseq)
+```
+
+The functions landscape and silhouette return real valued vectors, which can be simply plotted with plot(tseq, Land, type = "l"); plot(tseq, Sil, type = "l"). See **Figure 7**.
+
+```{r, comment=NA}
+par(mfrow = c(1, 2), pty = "s")
+plot(tseq, Land, type = "l", col = "red", main = "1st Landscape, dim = 1"    , ylim = c(-0.5, 1.5))
+plot(tseq, Sil , type = "l", col = "red", main = "Silhouette(p = 1), dim = 1", ylim = c(-0.5, 1.5))
+```
+
+**Figure 7:** Landscape and Silhouette of the one-dimensional features of the diagram of **Figure 5**.
+
+### 3.5. Confidence Bands for Landscapes and Silhouettes
+
+Recent results in ? and ? show how to construct confidence bands for landscapes and silhouettes, using a bootstrap algorithm (multiplier bootstrap). This strategy is useful in the following scenario. We have a very large dataset with N points. There is a diagram D and landscape lambda corresponding to some filtration built on the data. When N is large, computing D is prohibitive. Instead, we draw n subsamples, each of size m. We compute a diagram and a landscape for each subsample yielding landscapes lambda[1], ..., lambda[n]. (Assuming m is much smaller than N, these subsamples are essentially independent and identically distributed.) Then we compute (1/n)*sum(lambda[i], i), an estimate of E(lambda[i]), which can be regarded as an approximation of lambda. The function multipBootstrap uses the landscapes lambda[1], ..., lambda[n] to construct a confidence band for E(lambda[i]). The same strategy is valid for silhouette functions. We illustrate the method with a simple example.
+
+First we sample N points from two circles:
+
+```{r, comment=NA}
+N   <- 4000
+XX1 <- circleUnif(N/2)
+XX2 <- circleUnif(N/2, r = 2) + 3
+X   <- rbind(XX1, XX2)
+```
+
+Then we specify the number of subsamples n, the subsample size m, and we create the objects that will store the n diagrams and landscapes:
+
+```{r, comment=NA}
+m <- 80 # subsample size
+n <- 10 # we will compute n landscapes using subsamples of size m
+tseq <- seq(0, maxscale, length = 500) #domain of landscapes
+# here we store n Rips diags
+Diags <- list()
+# here we store n landscapes
+Lands <- matrix(0, nrow = n, ncol = length(tseq))
+```
+
+For n times, we subsample from the large point cloud, compute n Rips diagrams and the corresponding 1st landscape functions (KK = 1), using 1 dimensional features (dimension=1):
+
+```{r, comment=NA}
+for (i in seq_len(n)) {
+  subX <- X[sample(seq_len(N), m), ]
+  Diags[[i]] <- ripsDiag(subX, maxdimension = 1, maxscale = 5)
+  Lands[i, ] <- landscape(Diags[[i]][["diagram"]], dimension = 1, KK = 1, tseq)
+}
+```
+
+Finally we use the n landscapes to construct a 95% confidence band for the mean landscape
+
+```{r, comment=NA}
+bootLand <- multipBootstrap(Lands, B = 100, alpha = 0.05, parallel = FALSE)
+```
+
+which is plotted by the following code. See **Figure 8**.
+
+```{r, comment=NA}
+par(mfrow = c(1, 1))
+plot(tseq, bootLand[["mean"]], main = "Mean Landscape with 95% band")
+polygon(c(tseq, rev(tseq)),
+        c(bootLand[["band"]][, 1], rev(bootLand[["band"]][, 2])),
+        col = "pink")
+lines(tseq, bootLand[["mean"]], lwd = 2, col = 2)
+```
+
+**Figure 8:** 95% confidence band for the mean landscape function.
+
+### 3.6. Selection of Smoothing Parameters
+
+An unsolved problem in topological inference is how to choose the smoothing parameters, for example h for KDE and m0 for DTM.
+
+? suggest the following method, that we describe here for the kernel density estimator, but works also for the kernel distance and the distance to measure.
+
+Let l[1](h),  l[2](h), ... be the lifetimes of the features of a persistence diagram at scale h. Let q[a](h)/sqrt(n) be the width of the confidence band for the kernel density estimator at scale h, as described in Section 2.1. We define two quantities that measure the amount of significant information at level h:
+
+- The number of significant features, N(h) = #{i : l(i) > 2*q[alpha](h)/sqrt(n)};
+
+- The total significant persistence, S(h) = sum([l[i] - 2*q[alpha](h)/sqrt(n)]+, i)
+
+- These measures are small when h is small since q(h) is large. On the other hand, they are small when h is large since then all the features of the KDE are smoothed out. Thus we have a kind of topological bias-variance tradeoff. We choose h to maximize N(h) or S(h).
+
+The method is implemented in the function maxPersistence, as shown in the following toy example. First, we sample 1600 point from two circles (plus some clutter noise) and we specify the limits of the grid over which the KDE is evaluated:
+
+```{r, comment=NA}
+XX1 <- circleUnif(600)
+XX2 <- circleUnif(1000, r = 1.5) + 2.5
+noise <- cbind(runif(80, -2, 5), runif(80, -2, 5))
+X <- rbind(XX1, XX2, noise)
+# Grid limits
+Xlim <- c(-2, 5)
+Ylim <- c(-2, 5)
+by <- 0.2
+```
+
+Then we specify a sequence of smoothing parameters among which we will select the optimal one, the number of bootstrap iterations and the level of the confidence bands to be computed:
+
+```{r, comment=NA}
+parametersKDE <- seq(0.1, 0.6, by = 0.05)
+B <- 50 # number of bootstrap iterations. Should be large.
+alpha <- 0.1 # level of the confidence bands
+```
+
+The function maxPersistence can be parallelized (parallel = TRUE) and a progress bar can be printed (printProgress = TRUE):
+
+```{r, comment=NA}
+maxKDE <- maxPersistence(kde, parametersKDE, X,
+  lim = cbind(Xlim, Ylim), by = by, sublevel = FALSE,
+  B = B, alpha = alpha, parallel = TRUE,
+  printProgress = TRUE, bandFUN = "bootstrapBand")
+```
+
+The S3 methods summary and plot are implemented for the class "maxPersistence". We can display the values of the parameters that maximize the two criteria:
+
+```{r, comment=NA}
+print(summary(maxKDE))
+```
+
+and produce the summary plot of **Figure 9**.
+
+```{r, comment=NA}
+par(mfrow = c(1, 2), mai = c(0.8, 0.8, 0.35, 0.3))
+plot(X, pch = 16, cex = 0.5, main = "Two Circles")
+plot(maxKDE, main = "Max Persistence - KDE")
+```
+
+**Figure 9:** Max Persistence Method for the selection of smoothing parameters. For each value of the smoothing parameter we display the persistence of the corresponding homological features, along with a (pink) confidence band that separates the statistically significant features from the topological noise.
+
+## 4. Density Clustering
+
+The last example of this vignette illustrates the use of the function clusterTree, which is an implementation of Algorithm 1 in ?.
+
+First, we briefly describe the task of density clustering; we defer the reader to ? for a more rigorous and complete description. Let f be the density of the probability distribution P generating the observed sample X = {x[1], ..., x[n]} subset Rd. For a threshold value lambda > 0, the corresponding super level set of f is L[f](lambda) := cl({x in R^s : f(x) > lambda), and its d-dimensional subsets are called high-density regions. The high-density clusters of P are the maximal connected subsets of L[f](lambda). By considering all the level sets simultaneously (from lambda = 0 to lambda = infinity), we can record the evolution and the hierarchy of the high-density clusters of P. This naturally leads to the notion of the cluster density tree of P (see, e.g., ?), defined as the collection of sets T := {L[f](lambda), lambda >= 0}, which satisfies the tree property: A, B in T implies that A subset B or B subset A or A union B = Null set. We will refer to this construction as the lambda-tree. Alternatively, ? introduced the alpha-tree and kappa-tree, which facilitate the interpretation of the tree by precisely encoding the probability content of each tree branch rather than the density level. Cluster trees are particularly useful for high dimensional data, whose spatial organization is difficult to represent.
+
+We illustrate the strategy with a simple example. First we generate a 2D point cloud from three (not so well) separated clusters (see top left plot of **Figure 10**):
+
+```{r, comment=NA}
+X1 <- cbind(rnorm(300, 1, 0.8), rnorm(300, 5, 0.8))
+X2 <- cbind(rnorm(300, 3.5, 0.8), rnorm(300, 5, 0.8))
+X3 <- cbind(rnorm(300, 6, 1), rnorm(300, 1, 1))
+XX <- rbind(X1, X2, X3)
+```
+
+Then we use the function clusterTree to compute cluster trees using the k Nearest Neighbors density estimator (k=100 nearest neighbors) and the Gaussian kernel density estimator, with smoothing parameter h.
+
+```{r, comment=NA}
+Tree <- clusterTree(XX, k = 100, density = "knn", printProgress = FALSE)
+TreeKDE <- clusterTree(XX, k = 100, h = 0.3, density = "kde", printProgress = FALSE)
+```
+
+Note that, even when kde is used to estimate the density, we have to provide the option k = 100, so that the algorithm can compute the connected components at each level of the density using a k Nearest Neighbors graph.
+
+The "clusterTree" objects Tree and TreeKDE contain information about the lambda-tree, alpha-tree and kappa-tree. The function plot for objects of the class "clusterTree" produces the plots in **Figure 10**.
+
+```{r, comment=NA}
+par(mfrow = c(2, 2))
+plot(Tree   , type = "lambda", main = "lambda Tree (knn)")
+plot(Tree   , type = "kappa" , main = "kappa Tree (knn)" )
+plot(TreeKDE, type = "lambda", main = "lambda Tree (kde)")
+plot(TreeKDE, type = "kappa" , main = "kappa Tree (kde)" )
+```
+
+**Figure 10:** The lambda trees and kappa trees of the k Nearest Neighbor density estimator and the kernel density estimator.
+
+**Affliation:**
+
+Brittany T. Fasy,
+Computer Science Department,
+Tulane University,
+Email: brittany.fasy@alumni.duke.edu
+
+Jisu Kim,
+Department of Statistics,
+Carnegie Mellon University,
+Email: jisuk1@andrew.cmu.edu
+
+Clement Maria,
+Geometrica Group,
+INRIA Sophia Antipolis-Mediterranee,
+Email: clement.maria@inria.fr
+
+Fabrizio Lecci,
+Department of Statistics,
+Carnegie Mellon University,
+Email: lecci@cmu.edu
+
+TopStat Group,
+Carnegie Mellon University,
+Website: http://www.stat.cmu.edu/topstat/,
+Email: topstat@stat.cmu.edu

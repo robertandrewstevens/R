@@ -1,0 +1,51 @@
+---
+title: "What's the output?"
+author: "Robert A. Stevens"
+date: "`r format(Sys.time(), '%d %B, %Y')`"
+output: html_document
+---
+
+```{r setup, echo=FALSE, message=FALSE, warning=FALSE}
+knitr::opts_chunk$set(
+  comment=NA,
+  engine.path = list(
+    python = 'C:\\Users\\rs62172\\AppData\\Local\\Programs\\Python\\Python36'
+  )
+)
+
+library(reticulate)
+```
+
+From <https://twitter.com/>   [01/18/18]
+
+DataScienceImposters @dsimposters
+
+What's the output? #Python? 
+
+Hint: there is an error in the code.
+
+```{python, error=TRUE}
+okay = error = []
+
+for i in range(10): 
+    if i > 5: 
+        okay.append(i) 
+    else: 
+        error.append(i) 
+
+print(okay) 
+```
+
+```{python, error=TRUE}
+okay = []
+error = []
+
+for i in range(10): 
+    if i > 5:
+        okay.append(i) 
+    else:
+        error.append(i) 
+
+print(okay)
+```
+

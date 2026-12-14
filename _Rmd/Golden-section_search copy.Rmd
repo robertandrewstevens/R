@@ -1,0 +1,191 @@
+---
+title: "Golden-section search"
+author: "Robert A. Stevens"
+date: "September 11, 2017"
+output: html_document
+---
+
+https://en.wikipedia.org/wiki/Golden-section_search
+
+From Wikipedia, the free encyclopedia
+
+The golden-section search is a technique for finding the extremum (minimum or maximum) of a strictly unimodal function by successively narrowing the range of values inside which the extremum is known to exist. The technique derives its name from the fact that the algorithm maintains the function values for triples of points whose distances form a golden ratio. The algorithm is the limit of Fibonacci search (also described below) for a large number of function evaluations. Fibonacci search and golden-section search were discovered by Kiefer (1953) (see also Avriel and Wilde (1966)).
+
+![Diagram of a golden-section search](488px-GoldenSectionSearch.png)
+
+**Contents**  
+1.0	Basic idea  
+2.0	Probe point selection  
+3.0	Termination condition  
+4.0	Algorithm  
+4.1	Iterative algorithm  
+4.2	Recursive algorithm  
+5.0	Fibonacci search  
+6.0	See also  
+7.0	References
+
+## 1.0 Basic idea
+
+The discussion here is posed in terms of searching for a minimum (searching for a maximum is similar) of a unimodal function. Unlike finding a zero, where two function evaluations with opposite sign are sufficient to bracket a root, when searching for a minimum, three values are necessary. The golden-section search is an efficient way to reduce progressively the interval locating the minimum. The key is to observe that regardless of how many points have been evaluated, the minimum lies within the interval defined by the two points adjacent to the point with the least value so far evaluated.
+
+The diagram above illustrates a single step in the technique for finding a minimum. The functional values of $f(x)$ are on the vertical axis, and the horizontal axis is the $x$ parameter. The value of $f(x)$ has already been evaluated at the three points: $x_{1}$, $x_{2}$, and $x_{3}$. Since $f_{2}$ is smaller than either $f_{1}$ or $f_{3}$, it is clear that a minimum lies inside the interval from $x_{1}$ to $x_{3}$.
+
+The next step in the minimization process is to "probe" the function by evaluating it at a new value of x, namely $x_{4}$. It is most efficient to choose $x_{4}$ somewhere inside the largest interval, i.e. between $x_{2}$ and $x_{3}$. From the diagram, it is clear that if the function yields $f_{{4a}}$, then a minimum lies between $x_{1}$ and $x_{4}$, and the new triplet of points will be $x_{1}$, $x_{2}$, and $x_{4}$. However, if the function yields the value $f_{{4b}}$, then a minimum lies between $x_{2}$ and $x_{3}$, and the new triplet of points will be $x_{2}$, $x_{4}$, and $x_{3}$. Thus, in either case, we can construct a new narrower search interval that is guaranteed to contain the function's minimum.
+
+## 2.0 Probe point selection
+
+From the diagram above, it is seen that the new search interval will be either between $x_{1}$ and $x_{4}$ with a length of $a + c$, or between $x_{2}$ and $x_{3}$ with a length of $b$. The golden-section search requires that these intervals be equal. If they are not, a run of "bad luck" could lead to the wider interval being used many times, thus slowing down the rate of convergence. To ensure that $b = a + c$, the algorithm should choose $x_{4} = x_{1} + (x_{3} - x_{2})$.
+
+However, there still remains the question of where $x_{2}$ should be placed in relation to $x_{1}$ and $x_{3}$. The golden-section search chooses the spacing between these points in such a way that these points have the same proportion of spacing as the subsequent triple $x_{1}$, $x_{2}$, $x_{4}$ or $x_{2}$, $x_{4}$ ,$x_{3}$. By maintaining the same proportion of spacing throughout the algorithm, we avoid a situation in which $x_{2}$ is very close to $x_{1}$ or $x_{3}$ and guarantee that the interval width shrinks by the same constant proportion in each step.
+
+Mathematically, to ensure that the spacing after evaluating $f(x_{4})$ is proportional to the spacing prior to that evaluation, if $f(x_{4})$ is $f_{{4a}}$ and our new triplet of points is $x_{1}$, $x_{2}$, and $x_{4}$, then we want
+
+$\frac{c}{a}$ $=$ $\frac{a}{b}$
+
+However, if $f(x_{4})$ is $f_{{4b}}$ and our new triplet of points is $x_{2}$, $x_{4}$, and $x_{3}$, then we want
+
+$\frac{c}{b - c}$ $=$ $\frac{a}{b}$
+
+Eliminating c from these two simultaneous equations yields
+
+$\left(\frac{b}{a}\right)^{2}$ $-$ $\frac{b}{a}$ $=$ $1$
+
+or
+
+$\frac{b}{a}$ $=$ $\varphi$
+
+where $\varphi$ is the golden ratio:
+
+$\varphi$ $=$ $\frac{1 + {\sqrt{5}}}{2}$ $=$ $1.618033988$$\ldots$
+
+The appearance of the golden ratio in the proportional spacing of the evaluation points is how this search algorithm gets its name.
+
+## 3.0 Termination condition
+
+Because smooth functions are flat (their first derivative is close to zero) near a minimum, attention must be paid not to expect too great an accuracy in locating the minimum. The termination condition provided in the book *Numerical Recipes in C* is based on testing the gaps among $x_{1}$, $x_{2}$, $x_{3}$ and $x_{4}$, terminating when within the relative accuracy bounds
+
+$|x_{3} - x_{1}| < \tau(|x_{2}|+|x_{4}|)$
+
+where $\tau$ is a tolerance parameter of the algorithm, and $|x|$ is the absolute value of $x$. The check is based on the bracket size relative to its central value, because that relative error in $x$ is approximately proportional to the squared absolute error in $f(x)$ in typical cases. For that same reason, the Numerical Recipes text recommends that $\tau = \sqrt{\varepsilon}$, where $\varepsilon$ is the required absolute precision of $f(x)$.
+
+## 4.0 Algorithm
+
+### 4.1 Iterative algorithm
+
+- Let $[a, b]$ be interval of current bracket. $f(a)$, $f(b)$ would already have been computed earlier. $\varphi = (1 + {\sqrt{5}})/2$.
+
+- Let $c = b - (b - a)/\varphi$, $d = a + (b - a)/\varphi$. If $f(c)$, $f(d)$ not available, compute them.
+
+- If $f(c) < f(d)$ (this is to find min, to find max, just reverse it) then move the data: $(b, f(b)) \leftarrow (d, f(d)), (d, f(d)) \leftarrow (c, f(c))$ and update $c = b + (a - b)/\varphi$ and $f(c)$;
+
+- otherwise, move the data: $(a, f(a)) \leftarrow (c, f(c)), (c, f(c)) \leftarrow (d, f(d))$ and update $d = a + (b - a)/\varphi$ and $f(d)$.
+
+- At the end of the iteration, $[a, c, d, b]$ bracket the minimum point.
+
+```
+'''python program for golden section search'''
+gr = (math.sqrt(5) + 1) / 2
+
+def gss(f, a, b, tol=1e-5):
+    '''
+    golden section search
+    to find the minimum of f on [a,b]
+    f: a strictly unimodal function on [a,b]
+
+    example:
+    >>> f = lambda x: (x-2)**2
+    >>> x = gss(f, 1, 5)
+    >>> x
+    2.000009644875678
+
+    '''
+    c = b - (b - a) / gr
+    d = a + (b - a) / gr 
+    while abs(c - d) > tol:
+        if f(c) < f(d):
+            b = d
+        else:
+            a = c
+
+        # we recompute both c and d here to avoid loss of precision which may lead to incorrect results or infinite loop
+        c = b - (b - a) / gr
+        d = a + (b - a) / gr
+
+    return (b + a) / 2
+```
+
+### 4.2 Recursive algorithm
+
+```
+double phi = (1 + Math.sqrt(5)) / 2;
+double resphi = 2 - phi;
+
+// a and c are the current bounds; the minimum is between them.
+// b is a center point
+// f(x) is some mathematical function elsewhere defined
+// a corresponds to x1; b corresponds to x2; c corresponds to x3
+// x corresponds to x4
+// tau is a tolerance parameter; see above
+
+public double goldenSectionSearch(double a, double b, double c, double tau) {
+    double x;
+    if (b < c)
+      x = b + resphi * (c - b);
+    else
+      x = b - resphi * (b - a);
+    if (Math.abs(c - a) < tau * (Math.abs(b) + Math.abs(x))) 
+      return (c + a) / 2; 
+    assert(f(x) != f(b));
+    if (f(x) < f(b))
+      return (b < c) ? goldenSectionSearch(b, x, c, tau) : goldenSectionSearch(a, x, b, tau);
+    else
+      return (b < c) ? goldenSectionSearch(a, b, x, tau) : goldenSectionSearch(x, b, c, tau);
+  }
+```
+
+```
+ def gss(f, a, b, c, tau = 1e-3):
+    '''
+    Python recursive version of Golden Section Search algorithm.
+
+    This code appears to be broken - see the talk page.
+
+    tau is the tolerance for the minimal value of function f
+    b is any number between the interval a and c
+    '''
+    goldenRatio = (1 + Math.sqrt(5)) / 2
+    if b < c:
+        x = b + (2 - goldenRatio) * (c - b)
+    else:
+        x = b - (2 - goldenRatio) * (b - a)
+    if abs(c - a) < tau * (abs(b) + abs(x)): 
+        return (c + a) / 2
+    if f(x) < f(b):
+        return gss(f, b, x, c, tau) if b < c else gss(f, a, x, b, tau)
+    else:
+        return gss(f, a, b, x, tau) if b < c else gss(f, x, b, c, tau)
+```
+
+To realise the advantage of golden section search, the function $f(x)$ would be implemented with caching, so that in all invocations of goldenSectionSearch(...) above, except the first, $f(x_{2})$ would have already been evaluated previously - the result of the calculation will be re-used, bypassing the (perhaps expensive) explicit evaluation of the function. Together with a slightly smaller number of recursions, this 50% saving in the number of calls to $f(x)$ is the main algorithmic advantage over Ternary search.
+
+## 5.0 Fibonacci search
+
+A very similar algorithm can also be used to find the extremum (minimum or maximum) of a sequence of values that has a single local minimum or local maximum. In order to approximate the probe positions of golden section search while probing only integer sequence indices, the variant of the algorithm for this case typically maintains a bracketing of the solution in which the length of the bracketed interval is a Fibonacci number. For this reason, the sequence variant of golden section search is often called Fibonacci search.
+
+Fibonacci search was first devised by Kiefer (1953) as a minimax search for the maximum (minimum) of a unimodal function in an interval.
+
+## 6.0 See also
+
+- Ternary search
+
+- Brent's method
+
+- Binary search
+
+## 7.0 References
+
+- Kiefer, J. (1953), "Sequential minimax search for a maximum", *Proceedings of the American Mathematical Society*, 4 (3): 502-506, JSTOR 2032161, MR 0055639, doi:10.2307/2032161
+
+- Avriel, Mordecai; Wilde, Douglass J. (1966), "Optimality proof for the symmetric Fibonacci search technique", *Fibonacci Quarterly*, 4: 265-269, MR 0208812
+
+- Press, WH; Teukolsky, SA; Vetterling, WT; Flannery, BP (2007), "Section 10.2. Golden Section Search in One Dimension", *Numerical Recipes: The Art of Scientific Computing* (3rd ed.), New York: Cambridge University Press, ISBN 978-0-521-88068-8

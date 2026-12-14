@@ -1,0 +1,444 @@
+# processGrainLossProV2.2.R
+# Robert A. Stevens
+# 08/29/17
+# Purpose:  R functions to model and plot Grain Loss vs. Pro fuzzy reference sets.
+
+
+# From: Blank Dr. Sebastian 
+# Sent: Monday, August 28, 2017 3:09 PM
+# To: Stevens Robert A <StevensRobertA@JohnDeere.com>
+# Cc: Johnson Jeremiah K <JohnsonJeremiahK@JohnDeere.com>; Pfeiffer Dohn W <PfeifferDohnW@JohnDeere.com>
+# Subject: Next steps: GS study
+#
+# Andy,
+#
+# I discussed with JJ and he requested a new breakdown in an attempt to mimic what the PDU is doing closer 
+# than what we are doing today.
+# Can you please provide the following results:
+
+# • Use the subset we had selected earlier (R4 wheat, chop)
+# • Across all the data in this subset (no yield bucket breakdown) compute loss/throughout ([str/s]/[t/h]) for
+#   o Shoe LH+RH strikes/sec (no averaging, i.e. /2)
+#   o Separator LH strikes/sec
+# • Plot as 2 separate histograms (X= loss/throughout, y= count) for shoe and separator 
+
+# Sorry for the additional step back but we want to make sure that the data behaves as expected w.r.t. 
+# the design work done for the loss sensor.
+
+
+# Changes
+# 1. Separate Shoe Loss (csl = asllh + aslrh) and Separator Loss (= csp)
+# 2. Histograms only (for now)
+
+# load libraries/packages
+library(ggplot2)
+library(RColorBrewer)
+library(dplyr)
+library(survival) # for "survreg" function
+#library(gridExtra)  # for 'grid.arrange'
+
+# define contstants
+plotLimit <- 100000000
+
+# define functions
+clrs.spec <- colorRampPalette(rev(brewer.pal(11, "Spectral")))
+clrs.hcl <- function(n) {
+  hcl(h = seq(230, 0, length.out = n), 
+      c = 60, l = seq(10, 90, length.out = n), 
+      fixup = TRUE)
+}
+
+processData <- function(rawData, filePrefix) {
+  
+  rawData$csl <- with(rawData, asllh + aslrh) # recalculate (so no averaging or rounding)
+  
+  cat("Original data frame dimensions =", dim(rawData), "\n")
+  # remove pro = NA
+  rawData <- subset(rawData, !is.na(pro)) 
+  cat("After removing NA pro values, data frame dimensions =", dim(rawData), "\n")
+  # remove tgl = NA
+  #rawData <- subset(rawData, !is.na(tgl)) 
+  #cat("After removing NA tgl values, data frame dimensions =", dim(rawData), "\n")
+  # remove pro = 0
+  rawData <- subset(rawData, pro >= 1) 
+  cat("After removing pro < 1, data frame dimensions =", dim(rawData), "\n")
+  
+  rawData$cslPro <- with(rawData, csl/pro) 
+  rawData$cspPro <- with(rawData, csp/pro) 
+
+  #print(table(rawData$crop, useNA = "ifany"))
+  
+  #Group by Engine Size (S660-S670) and (S680-S690)
+  rawData$model <- as.character(rawData$model)
+  rawData$model <- with(rawData, ifelse(model == "S660" | model == "S670", "S660-S670", model))
+  rawData$model <- with(rawData, ifelse(model == "S680" | model == "S685" | model == "S690", "S680-S690", model))
+  
+  fileModels <- sort(unique(rawData$model))
+  
+  for(i in seq_along(fileModels)) {
+    
+    modelData <- subset(rawData, model == fileModels[i])
+    modelCrops <- sort(unique(modelData$crop))
+    print(modelCrops)
+    
+    for(j in seq_along(modelCrops)) {
+    
+      cropData <- subset(modelData, crop == modelCrops[j])
+        
+      #cropData$yield <- with(cropData, ifelse(is.na(yield), 0, yield)) # remove data with missing yield above!
+        
+      #print(table(cropData$yield))
+      
+      #bkts <- as.numeric(quantile(cropData$yield, c(0.00, 0.05, 0.33, 0.66, 0.95, 1.00), na.rm = TRUE))
+      
+      #bktsName <- c(1, 2, 3, 4)
+
+      #cropData$yldBkts <- with(cropData, cut(yield, breaks = c(bkts[1], bkts[2], bkts[3], bkts[4], bkts[5], bkts[6])))
+      
+      #modelYldBkts <- sort(unique(cropData$yldBkts))
+      #print(modelYldBkts)
+      #print(seq_along(modelYldBkts))
+        
+      #for(k in seq_along(modelYldBkts)) {
+          
+
+        # if(k == 1) {
+        #   bktTitle <- '(0, 5]'
+        # } else if (k == 2) {
+        #   bktTitle <- '(5, 33]'
+        # } else if (k == 3) {
+        #   bktTitle <- '(33, 66]'
+        # } else if (k == 4) {
+        #   bktTitle <- '(66, 95]'
+        # } else {
+        #   bktTitle <- '(95, 100]'
+        # }
+        
+        #subData <- subset(cropData, model == fileModels[i] & crop == modelCrops[j] & yldBkts == modelYldBkts[k] )
+        subData <- subset(cropData, model == fileModels[i] & crop == modelCrops[j])
+        subData <- arrange(subData, pro) # sort by pro (x) 
+        cat("\nModel =", fileModels[i], ", Crop =", modelCrops[j], ", n =", dim(subData)[1], "\n")
+      
+        # make sure plots are not too big - otherwise takes too long to finish
+        if(dim(subData)[1] > plotLimit) subData <- sample_n(subData, plotLimit)
+      
+        if(dim(subData)[1] > 500) { # increased from 3 to 50 to 500 to avoid "Singular design matrix" errors
+        
+          plotRegion <- unique(subData$region)
+          #plotTitle <- paste(plotRegion, fileModels[i], modelCrops[j], bktTitle)
+          plotTitle <- paste(plotRegion, fileModels[i], modelCrops[j])
+          plotFile  <- gsub(" ", "_", plotTitle)
+        
+          # find censoring point: pro at most common (pro, tgl) pair
+          #subData$x <- subData$pro
+          #subData$y <- log(subData$tgl + 1) + 1
+
+          #subData$Index <- 1
+          #sumTab <- aggregate(Index ~ pro + tgl, data = subData, FUN = sum)
+          #sumTab <- subset(sumTab, tgl > 0) # ignore rows when no grain loss (otherwise, can dominate)
+          #sumTab <- subset(sumTab, pro > 12) # ignore rows with pro <= 12 (sensor force threshold?)
+          #maxTab <- sumTab[which.max(sumTab$Index), ]
+          #print(maxTab)
+          #cntMax <- maxTab$Index
+          #proMax <- round(maxTab$pro, digits = 2)
+          #tglMax <-  round(maxTab$tgl, digits = 2)
+          
+          # if (length(row.names(maxTab)) != 0){
+          #   p1 <- ggplot(data = subData, aes(x = pro, y = tgl)) +
+          #     theme_bw() +
+          #     geom_point(alpha = I(1/cntMax), size = I(1/4), color = "black") +
+          #     geom_vline(xintercept = proMax, color = "red", size = 0.25) +
+          #     geom_hline(yintercept = tglMax, color = "red", size = 0.25) +
+          #     labs(title = paste("Max count =", cntMax, "at pro =", proMax, "and tgl =", tglMax, bktTitle), x = "pro", y = "tgl") +
+          #     scale_x_continuous() +
+          #     scale_y_continuous() +
+          #     theme(plot.title = element_text(size = 8))
+          #   print(p1)
+          #   ggsave(plot = p1, file = paste0(filePrefix, "_", plotFile, "-tglPro-max.png"))
+          # 
+          #   subData$state <- with(subData, ifelse(pro > proMax, 0, 1)) # 0 = not observed (not failed), 1 = observed (failed)
+          
+          
+            # 1st fit with intercept, and test if not significant - remove if not significant
+            # fit <- survreg(Surv(y, state) ~ x, data = subData, dist = 'weibull', control = list(maxiter = 500)) 
+            # b0 <- coef(fit)[1]
+            # b1 <- coef(fit)[2]
+            # lnS <- summary(fit)$table[3, 1]
+            # 
+            # if(!is.null(summary(fit)$table)){
+            
+              # if(summary(fit)$table[1, 4] > 0.05 | summary(fit)$table[2, 1] <= 0) {
+              #   fit <- survreg(Surv(y, state) ~ -1 + x, data = subData, dist = 'weibull', control = list(maxiter = 500))
+              #   b0 <- 0
+              #   b1 <- coef(fit)[1]
+              #   lnS <- summary(fit)$table[2, 1]
+              # }
+          
+            # cat("\nsurvreg Fit\n")
+            # print(summary(fit))
+            # 
+            # cat("tgl summary\n")
+            # print(summary(subData$tgl))
+            # 
+            # xMax <- ceiling(with(subData, quantile(pro, probs = 0.999, type = 6, na.rm = TRUE)))
+            # yMax <- ceiling(with(subData, quantile(tgl, probs = 0.999, type = 6, na.rm = TRUE)))
+            # 
+            # pred50 <- predict(fit, newdata = data.frame(x = subData$x), type = 'quantile',  p = 0.50) 
+            # pred50 <- exp(pred50 - 1) - 1
+            # pred50 <- ifelse(pred50 < 0, 0, pred50)
+            # pred50 <- ifelse(pred50 > yMax, yMax, pred50) # trucate extreme values at max cls
+            # cat("pred50 summary\n")
+            # print(summary(pred50))
+            # 
+            # # set lcb to 10%-ile
+            # pred10 <- predict(fit, newdata = data.frame(x = subData$x), type = 'quantile',  p = 0.10) 
+            # pred10 <- exp(pred10 - 1) - 1
+            # pred10 <- ifelse(pred10 < 0, 0, pred10)
+            # pred10 <- ifelse(pred10 > yMax, yMax, pred10) # trucate extreme values at max cls
+            # cat("pred10 summary\n")
+            # print(summary(pred10))
+          
+            # set ycb to 90%-ile
+            # pred90 <- predict(fit, newdata = data.frame(x = subData$x), type = 'quantile',  p = 0.90) 
+            # pred90 <- exp(pred90 - 1) - 1
+            # pred90 <- ifelse(pred90 < 0, 0, pred90)
+            # pred90 <- ifelse(pred90 > yMax, yMax, pred90) # trucate extreme values at max cls
+            # cat("pred90 summary\n")
+            # print(summary(pred90))
+          
+            # x <- subData$x
+            # beta <- 1/exp(lnS)
+            # theta <- exp(b0 + b1*x)
+            # prob <- runif(length(x))
+            # y <- theta*((-log(1 - prob))^(1/beta))
+            # region <- rep(as.character(subData$region[1]), length(x))
+            # simData <- data.frame(x = x, y = y, region = region) 
+            # cat("Sim y summary\n")
+            # print(summary(simData$y))
+          
+            # simData$pro <- simData$x
+            # simData$tgl <- exp(simData$y - 1) - 1
+            # cat("Sim tgl summary - original\n")
+            # print(summary(simData$tgl))
+          
+            # simData$tgl <- with(simData, ifelse(tgl < 0, 0, tgl))
+            # simData$tgl <- with(simData, ifelse(tgl > yMax, yMax, tgl)) # trucate extreme values at max cls
+            # 
+            # cat("Sim tgl summary - limited\n")
+            # print(summary(simData$tgl))
+          
+            # predictions for simulated data
+          
+            # pred50s <- predict(fit, newdata = data.frame(x = simData$x), type = 'quantile',  p = 0.50) 
+            # pred50s <- exp(pred50s - 1) - 1
+            # pred50s <- ifelse(pred50s < 0, 0, pred50s)
+            # pred50s <- ifelse(pred50s > yMax, yMax, pred50s) # trucate extreme values at max cls
+            # cat("pred50s summary\n")
+            # print(summary(pred50s))
+            # 
+            # # set lcb to 10%-ile
+            # pred10s <- predict(fit, newdata = data.frame(x = simData$x), type = 'quantile',  p = 0.10) 
+            # pred10s <- exp(pred10s - 1) - 1
+            # pred10s <- ifelse(pred10s < 0, 0, pred10s)
+            # pred10s <- ifelse(pred10s > yMax, yMax, pred10s) # trucate extreme values at max cls
+            # cat("pred10s summary\n")
+            # print(summary(pred10s))
+          
+            # set ycb to 90%-ile
+            # pred90s <- predict(fit, newdata = data.frame(x = simData$x), type = 'quantile',  p = 0.90) 
+            # pred90s <- exp(pred90s - 1) - 1
+            # pred90s <- ifelse(pred90s < 0, 0, pred90s)
+            # pred90s <- ifelse(pred90s > yMax, yMax, pred90s) # trucate extreme values at max cls
+            # cat("pred90s summary\n")
+            # print(summary(pred90s))
+            # 
+            # subData$fit      <- pred50
+            # subData$lcb      <- pred10
+            # subData$ycb      <- pred90
+            # subData$Distance <- with(subData, (tgl - lcb)/pro)
+            # 
+            # simData$fit      <- pred50s
+            # simData$lcb      <- pred10s
+            # simData$ycb      <- pred90s
+          
+            # simData$Distance <- with(simData, (tgl - lcb)/pro)
+            # 
+            # perc2 <- round(with(subset(subData, region == "R2"), quantile(Distance, probs = seq(0.1, 1, 0.1), type = 6, na.rm = TRUE)), 2)
+            # perc4 <- round(with(subset(subData, region == "R4"), quantile(Distance, probs = seq(0.1, 1, 0.1), type = 6, na.rm = TRUE)), 2)
+            # 
+            # perc2s <- round(with(subset(simData, region == "R2"), quantile(Distance, probs = seq(0.1, 1, 0.1), type = 6, na.rm = TRUE)), 2)
+            # perc4s <- round(with(subset(simData, region == "R4"), quantile(Distance, probs = seq(0.1, 1, 0.1), type = 6, na.rm = TRUE)), 2)
+            # 
+            # 
+            # df <- data.frame(region   = plotRegion,
+            #                  model    = fileModels[i],
+            #                  crop       = modelCrops[j],
+            #                  yld_bucket = bktTitle,
+            #                  combines   = length(unique(subData$serialnumber)),
+            #                  n          = dim(subData)[1],
+            #                  cpt        = proMax,
+            #                  b0         = b0,
+            #                  b1         = b1,
+            #                  lnS        = lnS,
+            #                  yMax       = yMax,
+            #                  Pbelow     = 100*length(simData$tgl[simData$tgl < simData$lcb])/length(simData$tgl),
+            #                  proMin     = min(subData$pro),
+            #                  proMax     = max(subData$pro),
+            #                  R2p10      = perc2s[1],
+            #                  R2p20      = perc2s[2],
+            #                  R2p30      = perc2s[3],
+            #                  R2p40      = perc2s[4],
+            #                  R2p50      = perc2s[5],
+            #                  R2p60      = perc2s[6],
+            #                  R2p70      = perc2s[7],
+            #                  R2p80      = perc2s[8],
+            #                  R2p90      = perc2s[9],
+            #                  R2p100     = perc2s[10],                        
+            #                  R4p10      = perc4s[1],
+            #                  R4p20      = perc4s[2],
+            #                  R4p30      = perc4s[3],
+            #                  R4p40      = perc4s[4],
+            #                  R4p50      = perc4s[5],
+            #                  R4p60      = perc4s[6],
+            #                  R4p70      = perc4s[7],
+            #                  R4p80      = perc4s[8],
+            #                  R4p90      = perc4s[9],
+            #                  R4p100     = perc4s[10], row.names = NULL)
+            # 
+            # if(i == 1 & j == 1) result <- df
+            # else result <- rbind(result, df)
+          
+            # p <- ggplot(aes(x = pro, y = tgl), data = subData) +
+            #   theme_bw() +
+            #   stat_density2d(aes(fill = ..density..), n = 100, geom = "tile", contour = FALSE, h = 1) +
+            #   scale_fill_gradientn(colours = c("white", rev(clrs.hcl(100)))) +
+            #   geom_line(aes(pro, fit, color = "50%"), size = 1) +  
+            #   geom_line(aes(pro, lcb, color = "10%"), size = 1) +
+            #   geom_line(aes(pro, ycb, color = "90%"), size = 1) +
+            #   labs(title = paste(plotTitle, "- Actual "), x = "Productivity (t/h)", y = "Total Grain Loss (Count/s)") +
+            #   scale_x_continuous(lim = c(0, xMax)) +
+            #   scale_y_continuous(lim = c(0, yMax)) +
+            #   geom_vline(xintercept = proMax, color = "black", size = 0.5) +
+            #   theme(legend.title = element_blank(), aspect.ratio = 1)
+            # print(p)
+            # ggsave(file = paste0(filePrefix, "_", plotFile, "-tglPro-Curve.png"))
+          
+          
+            # p <- ggplot(aes(x = pro, y = tgl), data = simData) +
+            #   theme_bw() +
+            #   stat_density2d(aes(fill = ..density..), n = 100, geom = "tile", contour = FALSE, h = 1) +
+            #   scale_fill_gradientn(colours = c("white", rev(clrs.hcl(100)))) +
+            #   geom_line(aes(pro, fit, color = "50%"), size = 1) +  
+            #   geom_line(aes(pro, lcb, color = "10%"), size = 1) +
+            #   geom_line(aes(pro, ycb, color = "90%"), size = 1) +
+            #   labs(title = paste(plotTitle, "- Simulated "), x = "Productivity (t/h)", y = "Total Grain Loss (Count/s)") +
+            #   scale_x_continuous(lim = c(0, xMax)) +
+            #   scale_y_continuous(lim = c(0, yMax)) +
+            #   geom_vline(xintercept = proMax, color = "black", size = 0.5) +
+            #   theme(legend.title = element_blank(), aspect.ratio = 1)
+            # print(p)
+            # ggsave(file = paste0(filePrefix, "_", plotFile, "-tglPro-CurveSim.png"))
+            
+            #histMin <- floor  (with(subData, quantile(cslPro, probs = 0.001, type = 6, na.rm = TRUE)))
+            histMin <- 0
+            histMax <- ceiling(with(subData, quantile(cslPro, probs = 0.990, type = 6, na.rm = TRUE)))
+          
+            #subData$region <- as.factor(subData$region)
+          
+            p <- ggplot(subData, aes(x = cslPro, y = ..density..)) + 
+              geom_histogram(binwidth = 0.05, color = "grey", fill = "grey") +
+              geom_density(color = "black", size = I(1/4)) + 
+              labs(title = paste(plotTitle, "- with zeros"), x = "Shoe_Loss/Productivity", y = "Density") +
+              #geom_vline(xintercept = 0, color = "black") +
+              scale_x_continuous(expand = c(0, 0), lim = c(histMin, histMax)) +
+              scale_y_continuous(expand = c(0, 0)) +
+              theme_bw()
+            print(p)
+            ggsave(file = paste0(filePrefix, "_", plotFile, "-cslPro-Density.png"))
+        
+            p <- ggplot(subset(subData, cslPro > 0), aes(x = cslPro, y = ..density..)) + 
+              geom_histogram(binwidth = 0.05, color = "grey", fill = "grey") +
+              geom_density(color = "black", size = I(1/4)) + 
+              labs(title = paste(plotTitle, "- without zeros"), x = "Shoe_Loss/Productivity", y = "Density") +
+              #geom_vline(xintercept = 0, color = "black") +
+              scale_x_continuous(expand = c(0, 0), lim = c(histMin, histMax)) +
+              scale_y_continuous(expand = c(0, 0)) +
+              theme_bw()
+            print(p)
+            ggsave(file = paste0(filePrefix, "_", plotFile, "-cslPro-Density2.png"))
+            
+            histMax <- ceiling(with(subData, quantile(cspPro, probs = 0.990, type = 6, na.rm = TRUE)))
+            
+            p <- ggplot(subData, aes(x = cspPro, y = ..density..)) + 
+              geom_histogram(binwidth = 0.05, color = "grey", fill = "grey") +
+              geom_density(color = "black", size = I(1/4)) + 
+              labs(title = paste(plotTitle, "- with zeros"), x = "Separator_Loss/Productivity", y = "Density") +
+              #geom_vline(xintercept = 0, color = "black") +
+              scale_x_continuous(expand = c(0, 0), lim = c(histMin, histMax)) +
+              scale_y_continuous(expand = c(0, 0)) +
+              theme_bw()
+            print(p)
+            ggsave(file = paste0(filePrefix, "_", plotFile, "-cspPro-Density.png"))
+            
+            p <- ggplot(subset(subData, cspPro > 0), aes(x = cspPro, y = ..density..)) + 
+              geom_histogram(binwidth = 0.05, color = "grey", fill = "grey") +
+              geom_density(color = "black", size = I(1/4)) + 
+              labs(title = paste(plotTitle, "- without zeros"), x = "Separator_Loss/Productivity", y = "Density") +
+              #geom_vline(xintercept = 0, color = "black") +
+              scale_x_continuous(expand = c(0, 0), lim = c(histMin, histMax)) +
+              scale_y_continuous(expand = c(0, 0)) +
+              theme_bw()
+            print(p)
+            ggsave(file = paste0(filePrefix, "_", plotFile, "-cspPro-Density2.png"))
+            
+            # histMin <- floor  (with(simData, quantile(Distance, probs = 0.001, type = 6, na.rm = TRUE)))
+            # histMax <- ceiling(with(simData, quantile(Distance, probs = 0.990, type = 6, na.rm = TRUE)))
+            # 
+            # simData$region <- as.factor(simData$region)
+            # 
+            # p <- ggplot(simData, aes(x = Distance, group = region)) + 
+            #   geom_density(aes(fill = region, color = region), alpha = 0.5) + 
+            #   labs(title = paste(plotTitle, "- Simulated "), x = "Distance") +
+            #   geom_vline(xintercept = 0, color = "black") +
+            #   scale_x_continuous(expand = c(0, 0), lim = c(histMin, histMax)) +
+            #   scale_y_continuous(expand = c(0, 0))
+            # print(p)
+            # ggsave(file = paste0(filePrefix, "_", plotFile, "-tglPro-DensitySim.png"))
+            }
+          }
+      #}
+  }
+  #result
+  return(TRUE)
+}
+
+setwd("~/")
+
+dataName <- r4Data4b   # update each run - must be created before each run
+fileName <- "r4Data4b" # update each run
+
+dataName <- subset(dataName, hs == 1)
+dataName <- subset(dataName, gpssp > 0.05)
+dataName <- subset(dataName, mf > 0)
+
+summary(dataName$gpssp)
+summary(dataName$mf)
+summary(dataName$pro)
+summary(dataName$yield)
+
+tab <- processData(dataName, fileName) 
+#tab
+#write.csv(tab, paste0(fileName, "-tglPro.csv"), row.names = FALSE)
+
+
+
+
+tab <- processData(subset(dataName, model == "S670" &  crop == "Wheat"), fileName) # testing
+
+# for checking variables used for Machine States
+table(dataName$gpssp < 0.05, useNA = "ifany") # eliminate speed < 0.05 (shouldn't be in MS 4 or 5!)
+table(dataName$mf == 0, useNA = "ifany") # no zero mf = pro/3.6 epochs 
+table(dataName$fss, useNA = "ifany")
+table(dataName$as, useNA = "ifany")
+table(dataName$hs, useNA = "ifany")
+table(dataName$se, useNA = "ifany")

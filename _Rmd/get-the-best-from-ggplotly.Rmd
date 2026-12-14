@@ -1,0 +1,84 @@
+---
+title: "GET THE BEST FROM GGPLOTLY"
+author: "Robert A. Stevens"
+date: "`r Sys.Date()`"
+output: html_document
+---
+
+```{r, comment=NA, echo=FALSE, warning=FALSE, message=FALSE}
+knitr::opts_chunk$set(
+  comment = NA, 
+  echo = FALSE, 
+  warning = FALSE, 
+  message = FALSE,
+  fig.width = 11,
+  fig.height = 8.5
+)
+```
+
+https://www.r-graph-gallery.com/get-the-best-from-ggplotly/
+
+JUNE 7, 2017 | HOLTZ
+
+[Plotly]() is an R library allowing to make amazing [interactive charts]() in a minute. This blog post shows how to get the best from **ggplotly**, the function of plotly allowing you to turn any **ggplot2** chart interactive. A special care is given on features that are not present in ggplot2 (like **hovering**), and features that are not well translated by ggplotly (like **legend position**).
+
+Let’s start with a usual ggplot2 chart. Note that the [ggplot2 section]() of the [R graph gallery]() contains dozens of examples with the reproducible code, so you will most likely find the graphic you need to visualize your data.
+
+```{r}
+# Libraries
+library(tidyverse)
+library(plotly)
+
+# Scatterplot
+p <- ggplot(iris, aes(x = Sepal.Length, y = Sepal.Width, color = Species, shape = Species)) + 
+  geom_point(size = 6, alpha = 0.6)
+
+p
+```
+
+Then, we can apply the magic of plotly in just one line of code! We get an interactive chart on which we can **zoom**, **hover**, **play with axis**, **export**, click on legend to make **group appear**/disappear... This is great and works with any ggplot2 graphic.
+
+```{r}
+ggplotly(p)
+```
+
+Since ggplot2 creates static charts, it does not offer any option to custom hover text. This can be done as follow: 
+
+1. create a text vector with the text you want to show 
+
+2. use **plotly_build()** to make the interactive chart 
+
+3. pass the text to the interactive version with **style()**
+
+```{r}
+mytext <- paste("Sepal Length = ", iris$Sepal.Length, "\n" , "Sepal Width = ", iris$Sepal.Width, "\n", "Row Number: ", rownames(iris),  sep = "")
+
+pp <- plotly_build(p)   
+
+style(pp, text = mytext, hoverinfo = "text", traces = c(1, 2, 3))
+```
+
+Unfortunately, some ggplot2 parameters are sometimes misunderstood by ggplotly. For example, let’s place the ggplot2 legend inside the plot:
+
+```{r}
+p_changed <- ggplot(iris, aes(x = Sepal.Length, y = Sepal.Width, color = Species, shape = Species)) + 
+  geom_point(size = 6, alpha = 0.6) + 
+  theme(legend.position = c(0.83, 0.9))
+
+p_changed
+```
+
+Using a basic ggplotly() call will not change the legend position. To do so, we need to enter parameters using the real plotly syntax as follow. Note that all plotly arguments can be found [here]().
+
+```{r}
+pp_changed <- plotly_build(p_changed)   
+
+style(pp_changed) %>% 
+	layout(legend = list(x = 0.01, y = 0.95))
+```
+
+Note that the [R graph gallery]() offers a lot of other examples of [interactive R charts](). You can follow the gallery on [Twitter]() or on [Facebook]() to be notified of recent updates.
+
+**To Do**
+
+- Add links

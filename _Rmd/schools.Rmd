@@ -1,0 +1,51 @@
+---
+title: "Untitled"
+output: html_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(
+  comment = NA, 
+  echo = FALSE, 
+  warning = FALSE, 
+  message = FALSE,
+  fig.width = 11,
+  fig.height = 8.5
+)
+
+library(tidyverse)
+library(here)
+library(skimr)
+```
+
+## Import
+
+```{r import}
+df1 <- read_csv(here("df1_schools.csv"))
+df2 <- read_csv(here("1718FedSchoolCodeList.csv"))
+
+str(df1)
+str(df2)
+```
+
+```{r summarize}
+# Summary using 'skimr' package's 'skim'  function
+#skim_with(integer = list(hist = NULL, p25 = NULL, p50 = NULL, p75 = NULL))
+#skim_with(numeric = list(hist = NULL, p25 = NULL, p50 = NULL, p75 = NULL))
+skim_with(integer = list(hist = NULL))
+skim_with(numeric = list(hist = NULL))
+
+skim(df1) %>% skimr::kable()
+skim(df2) %>% skimr::kable()
+```
+
+## Tidy
+
+```{r}
+texas <- texas %>%
+  dplyr::filter(!is.na(lat)) %>%
+  dplyr::filter(!is.na(yield)) 
+
+texas$yield <- texas$yield/cf # convert from bu/ac to metric ton/hectare 
+```
+

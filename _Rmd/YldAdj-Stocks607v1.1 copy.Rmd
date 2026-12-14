@@ -1,0 +1,378 @@
+---
+title: "Yield Adjustment - Stocks 607"
+author: "Robert A. Stevens"
+date: "Monday, February 22, 2016"
+output: html_document
+---
+
+```{r, comment=NA, echo=FALSE, message = FALSE, fig.width = 10, fig.height = 6}
+options(warn=-1)
+# load libraries/packages
+suppressPackageStartupMessages(library(ggplot2))    # Called by ggmap
+suppressPackageStartupMessages(library(ggmap))      # Used for Google Earth style plots
+suppressPackageStartupMessages(library(colorRamps)) # for matlab.like(...)
+suppressPackageStartupMessages(library(mgcv))       # for 'gam'
+suppressPackageStartupMessages(library(gridExtra))  # for 'grid.arrange'
+suppressPackageStartupMessages(library(doBy))       # for summaryBy
+
+fileName <- "Stocks607.csv"
+HA <- read.csv(fileName, header = TRUE, as.is = TRUE)
+
+# define crop families
+#Barley   <- c( 2, 43, 44, 45)      
+#Canola   <- c( 3, 17, 37, 38)			
+#Corn	   <- c( 4, 41)					
+#Soybeans <- c(23)						
+#Wheat	   <- c(26, 27, 28, 29, 30, 31, 32)
+#Popcorn  <- c(15, 16, 42) # (yellow, white), mainly S680
+#Oats     <- c(12, 40) # (Euro, Oats), mainly S680
+#Sunflow  <- c(24, 25, 34, 35) # (Oil, E Ind, E Oil), mainly S670
+#EdiBeans <- c( 5,  8, 11, 47) # Lentils/Navy Beans/Lupins, mainly S680
+
+minX <- with(HA, min(lon, na.rm = TRUE))
+minX <- round(minX, 4)
+
+maxX <- with(HA, max(lon, na.rm = TRUE))
+maxX <- round(maxX, 4)
+
+minY <- with(HA, min(lat, na.rm = TRUE))
+minY <- round(minY, 4)
+
+maxY <- with(HA, max(lat, na.rm = TRUE))
+maxY <- round(maxY, 4)
+
+mapLon <- with(HA, (min(lon, na.rm = TRUE) + max(lon, na.rm = TRUE))/2)
+mapLat <- with(HA, (min(lat, na.rm = TRUE) + max(lat, na.rm = TRUE))/2)
+
+#cat("The location is:\n")
+#(revgeocode(c(mapLon, mapLat)))
+
+map <- get_googlemap(center = c(lon = mapLon, lat = mapLat), zoom = 14, maptype = 'hybrid')
+
+#HA$DateTime <-with(HA, .POSIXct(ISOdatetime(gpsy, gpsm, gpsd, gpsh, gpsmi, gpss, tz = "GMT"), 
+#                                tz = "America/Chicago"))
+HA$VIN <- as.factor(HA$serialnumber)
+HA$Combine <- rep("", length(HA$VIN))
+HA$Combine[HA$VIN == '1H0S680STD0765216'] <- 'Stocks #1'
+HA$Combine[HA$VIN == '1H0S680SPD0765217'] <- 'Stocks #2'
+HA$Combine[HA$VIN == '1H0S690SVET765312'] <- 'Stocks #3'
+HA$Combine[HA$VIN == '1H0S690SLET765314'] <- 'Stocks #4'
+
+#HA$crop <- rep(NA, length(HA$hmcid))
+#HA$crop[HA$hmcid %in% Barley  ] <- "Barley"
+#HA$crop[HA$hmcid %in% Canola  ] <- "Canola"
+#HA$crop[HA$hmcid %in% Corn    ] <- "Corn"
+#HA$crop[HA$hmcid %in% Soybeans] <- "Soybeans"
+#HA$crop[HA$hmcid %in% Wheat   ] <- "Wheat"
+#HA$crop[HA$hmcid %in% Popcorn ] <- "Popcorn"
+#HA$crop[HA$hmcid %in% Oats    ] <- "Oats"
+#HA$crop[HA$hmcid %in% Sunflow ] <- "Sunflow"
+#HA$crop[HA$hmcid %in% EdiBeans] <- "EdiBeans"
+
+HA1 <- subset(HA, ms %in% c(4, 5) & yield > 0)
+HA2 <- subset(HA1, yield >= quantile(yield, probs = 0.01, na.rm = TRUE) &
+                   yield <= quantile(yield, probs = 0.99, na.rm = TRUE) )
+
+HA2$Stocks2 <- ifelse(HA2$Combine == "Stocks #2", 1, 0)
+HA2$Stocks3 <- ifelse(HA2$Combine == "Stocks #3", 1, 0)
+HA2$Stocks4 <- ifelse(HA2$Combine == "Stocks #4", 1, 0)
+fit0 <- gam(log(yield) ~ Stocks2 + Stocks3 + Stocks4 + s(lon, lat), data = HA2)
+summary(fit0)
+
+
+#par(mfrow = c(1, 1))
+#termplot(fit0)
+plot(fit0, all.terms = TRUE, rug = FALSE, se = FALSE)
+
+fit <- gam(log(yield) ~ Combine + s(lon, lat), data = HA2)
+summary(fit)
+
+plot(as.factor(HA2$Combine), exp(predict(fit)), ylab = "Predicted Yield")
+
+#plot(HA2$lon, exp(predict(fit)))
+#plot(HA2$lat, exp(predict(fit)))
+
+HA2$fit <- exp(predict(fit))
+
+ggplot() + 
+  geom_point(data = HA2, aes(x = lon, y = fit, color = Combine), size = I(1)) +
+  labs(title = paste("Longitude vs. Predicted Yield"), x = "Longitude", y = "Yield") +
+  facet_wrap(~ Combine, ncol = 2)
+               
+ggplot() + 
+  geom_point(data = HA2, aes(x = lat, y = fit, color = Combine), size = I(1)) +
+  labs(title = paste("Longitude vs. Predicted Yield"), x = "Latitude", y = "Yield") +
+  facet_wrap(~ Combine, ncol = 2)
+
+ggplot() + 
+  geom_point(data = HA2, aes(x = lon, y = lat, color = fit), size = I(1)) +
+  labs(title = paste("Predicted Yield by Longitude vs. Latitude"), x = "Longitude", y = "Latitude") +
+  facet_wrap(~ Combine, ncol = 2) +
+  scale_colour_gradientn(colours = matlab.like(64), 
+                         guide = guide_colorbar(barwidth = 1, barheight = 40)) 
+
+M1 <- exp(fit$coeff[1])
+M2 <- exp(fit$coeff[1] + fit$coeff[2])
+M3 <- exp(fit$coeff[1] + fit$coeff[3])
+M4 <- exp(fit$coeff[1] + fit$coeff[4])
+
+gamMeans <- c(M1, M2, M3, M4)
+
+AvgY <- mean(HA2$yield, na.rm = TRUE) # overall average Yield
+#AvgY
+
+adjYield1 <- function(y0, m0, m1) {
+  y1 <- y0*m1/m0
+}
+
+HA2$yield1 <- rep(NA, length(HA2$yield)) # initialize values to NA
+HA2$yield1 <- with(HA2, ifelse(Combine == "Stocks #1", adjYield1(yield, gamMeans[1], AvgY), yield1))
+HA2$yield1 <- with(HA2, ifelse(Combine == "Stocks #2", adjYield1(yield, gamMeans[2], AvgY), yield1))
+HA2$yield1 <- with(HA2, ifelse(Combine == "Stocks #3", adjYield1(yield, gamMeans[3], AvgY), yield1))
+HA2$yield1 <- with(HA2, ifelse(Combine == "Stocks #4", adjYield1(yield, gamMeans[4], AvgY), yield1))
+
+#fit1 <- gam(log(yield1) ~ Combine + s(lon, lat), data = HA2)
+#summary(fit1)
+
+fit2 <- gam(log(yield1) ~ s(lon, lat), data = HA2)
+#summary(fit2)
+
+HA2$yield2 <- exp(predict(fit2, data.frame(lon = HA2$lon,
+                                           lat  = HA2$lat), 
+                                           se.fit = FALSE))
+
+calcMF2 <- function(data) {
+  # calculate new mass flow value and productivity values
+  mfucf <- 10     # mass_flow_unit_correction_factor (convert from kg/m^2 to t/ha)
+  yul <-   20     # yield upper limit
+  pul <-  150     # pro upper limit (upper saturation of productvity in [t/h])
+  # (compensate for insufficient delay mapping of mass flow vs. speed)
+  data$yield2 <- with(data, ifelse(yield2 > yul, yul, yield2))
+  data$mf1 <- with(data, hwu*gpssp*yield2/(mfucf*3.6))
+  data$pro1 <- 3.6*data$mf1
+  data$pro1 <- with(data, ifelse(pro1 > pul, pul, pro1))
+  data
+}
+
+HA2a <- calcMF2(HA2)
+```
+
+# Summary Table
+
+```{r, comment=NA, echo=FALSE}
+yieldTable2 <- function(data, upLimit) {
+  data2   <- subset(data, yield2 <= upLimit)
+  Machine <- sort(unique(data2$Combine))
+  Epochs  <- summaryBy(yield2 ~ Combine, data = data2, FUN = length)[2]
+  AvgYld0 <- summaryBy(yield ~ Combine, data = data2, FUN = mean, na.rm = TRUE)[2]
+  yld0    <- mean(data2$yield, na.rm = TRUE)
+  pDev0   <- round(100*(AvgYld0 - yld0)/AvgYld0, 1)
+  span0   <- round(max(pDev0) - min(pDev0), 1)
+  AvgYld1 <- summaryBy(yield2 ~ Combine, data = data2, FUN = mean, na.rm = TRUE)[2]
+  yld1    <- mean(data2$yield2, na.rm = TRUE)
+  pDev1   <- round(100*(AvgYld1 - yld1)/AvgYld1, 1)
+  span1   <- round(max(pDev1) - min(pDev1), 1)
+  AvgYld0 <- round(AvgYld0, 1)
+  AvgYld1 <- round(AvgYld1, 1)
+  yld0    <- round(yld0, 1)
+  yld1    <- round(yld1, 1)
+  output  <- data.frame(Epochs, AvgYld0, pDev0, AvgYld1, pDev1)
+  names(output) <- c("Epochs", "AvgYield0", "PercentDev0", "AvgYield1", "PercentDev1")
+  totals  <- c(sum(Epochs), yld0, span0, yld1, span1)
+  names(totals) <- c("Epochs", "AvgYield0", "PercentDev0", "AvgYield1", "PercentDev1")
+  output <- rbind(output, totals)
+  row.names(output) <- c(Machine, "  Totals:")
+  output
+}
+
+yieldTable2(HA2a, 20)
+```
+
+- AvgYield0:   Original Average Yield
+
+- PercentDev0: % Deviation before Adjusting (last row is the span = max - min)
+
+- AvgYield1:   Adjusted Average Yield
+
+- PercentDev1: % Deviation after Adjusting  (last row is the span = max - min)
+
+# Diagnostic Plots
+
+## Yield in Machine States 4 & 5 before and after adjusting
+
+```{r, , comment=NA, echo=FALSE, fig.width = 10, fig.height = 6}
+minYLD <- with(HA2a, min(min(yield, na.rm = TRUE), min(yield2, na.rm = TRUE)))
+maxYLD <- with(HA2a, max(max(yield, na.rm = TRUE), max(yield2, na.rm = TRUE)))
+
+p1 <- ggplot(data = HA2a, aes(x = yield, color = Combine)) + 
+  geom_density(size = 1) +
+  labs(title = "", x = "Original Yield (t/ha)") +
+  scale_x_continuous(limits = c(minYLD, maxYLD)) +
+  theme(legend.text  = element_text(size = 20), 
+        legend.title = element_text(size = 20), 
+        plot.title   = element_text(size = 20),
+        axis.title.x = element_text(size = 15), 
+        axis.text.x  = element_text(size = 15),
+        axis.title.y = element_text(size = 10),
+        axis.text.y  = element_text(size = 10))
+
+p2 <- ggplot(data = HA2a, aes(x = yield2, color = Combine)) + 
+  geom_density(size = 1) +
+  labs(title = "", x = "Adjusted Yield (t/ha)") +
+  scale_x_continuous(limits = c(minYLD, maxYLD)) +
+  theme(legend.text  = element_text(size = 20), 
+        legend.title = element_text(size = 20), 
+        plot.title   = element_text(size = 20),
+        axis.title.x = element_text(size = 15), 
+        axis.text.x  = element_text(size = 15),
+        axis.title.y = element_text(size = 10),
+        axis.text.y  = element_text(size = 10))
+
+suppressWarnings(grid.arrange(p1, p2, ncol = 1))
+```
+
+## Adjusted Yield in Machine States 4 & 5
+
+```{r, , comment=NA, echo=FALSE, fig.width = 10, fig.height = 6}
+plotTitle <- ""
+p1 <- ggmap(map) + 
+  geom_point(data = HA2a, aes(x = lon, y = lat, color = yield2), size = I(1)) +
+  labs(title = plotTitle, x = "", y = "") +
+  scale_colour_gradientn(colours = matlab.like(64), 
+                         guide = guide_colorbar(barwidth = 1, barheight = 25)) +
+  coord_cartesian(xlim = c(minX, maxX), ylim = c(minY, maxY)) +
+  theme(legend.position = "none") +
+  theme(axis.ticks = element_blank(), axis.text = element_blank())
+
+p2 <- ggmap(map) + 
+  geom_point(data = HA2a, aes(x = lon, y = lat, color = yield2), size = I(1)) +
+  labs(title = plotTitle, x = "", y = "") +
+  scale_colour_gradientn(colours = matlab.like(64), 
+                         guide = guide_colorbar(barwidth = 1, barheight = 25)) +
+  coord_cartesian(xlim = c(minX, maxX), ylim = c(minY, maxY)) +
+  facet_wrap(~ Combine) +
+  theme(axis.ticks = element_blank(), axis.text = element_blank())
+
+suppressWarnings(grid.arrange(p1, p2, ncol = 2))
+```
+
+## Mass Flow in Machine States 4 & 5 before and after adjusting
+
+```{r, , comment=NA, echo=FALSE, fig.width = 10, fig.height = 6}
+minMF <- with(HA2a, min(min(mf, na.rm = TRUE), min(mf1, na.rm = TRUE)))
+maxMF <- with(HA2a, max(max(mf, na.rm = TRUE), max(mf1, na.rm = TRUE)))
+
+p1 <- ggplot(data = HA2a, aes(x = mf, color = Combine)) + 
+  geom_density(size = 1) +
+  labs(title = "", x = "Original Mass Flow (kg/s)") +
+  scale_x_continuous(limits = c(minMF, maxMF)) +
+  theme(legend.text  = element_text(size = 20), 
+        legend.title = element_text(size = 20), 
+        plot.title   = element_text(size = 20),
+        axis.title.x = element_text(size = 15), 
+        axis.text.x  = element_text(size = 15),
+        axis.title.y = element_text(size = 10),
+        axis.text.y  = element_text(size = 10))
+
+p2 <- ggplot(data = HA2a, aes(x = mf1, color = Combine)) + 
+  geom_density(size = 1) +
+  labs(title = "", x = "Adjusted Mass Flow (kg/s)") +
+  scale_x_continuous(limits = c(minMF, maxMF)) +
+  theme(legend.text  = element_text(size = 20), 
+        legend.title = element_text(size = 20), 
+        plot.title   = element_text(size = 20),
+        axis.title.x = element_text(size = 15), 
+        axis.text.x  = element_text(size = 15),
+        axis.title.y = element_text(size = 10),
+        axis.text.y  = element_text(size = 10))
+
+suppressWarnings(grid.arrange(p1, p2, ncol = 1))
+```
+
+## Adjusted Mass Flow in Machine States 4 & 5
+
+```{r, , comment=NA, echo=FALSE, fig.width = 10, fig.height = 6}
+plotTitle <- ""
+p1 <- ggmap(map) + 
+  geom_point(data = HA2a, aes(x = lon, y = lat, color = mf1), size = I(1)) +
+  labs(title = plotTitle, x = "", y = "") +
+  scale_colour_gradientn(colours = matlab.like(64), 
+                         guide = guide_colorbar(barwidth = 1, barheight = 25)) +
+  coord_cartesian(xlim = c(minX, maxX), ylim = c(minY, maxY)) +
+  theme(legend.position = "none") +
+  theme(axis.ticks = element_blank(), axis.text = element_blank())
+
+p2 <- ggmap(map) + 
+  geom_point(data = HA2a, aes(x = lon, y = lat, color = mf1), size = I(1)) +
+  labs(title = plotTitle, x = "", y = "") +
+  scale_colour_gradientn(colours = matlab.like(64), 
+                         guide = guide_colorbar(barwidth = 1, barheight = 25)) +
+  coord_cartesian(xlim = c(minX, maxX), ylim = c(minY, maxY)) +
+  facet_wrap(~ Combine) +
+  theme(axis.ticks = element_blank(), axis.text = element_blank())
+
+suppressWarnings(grid.arrange(p1, p2, ncol = 2))
+```
+
+## Productivity in Machine States 4 & 5 before and after adjusting
+
+```{r, , comment=NA, echo=FALSE, fig.width = 10, fig.height = 6}
+minPRO <- with(HA2a, min(min(pro, na.rm = TRUE), min(pro1, na.rm = TRUE)))
+maxPRO <- with(HA2a, max(max(pro, na.rm = TRUE), max(pro1, na.rm = TRUE)))
+
+p1 <- ggplot(data = HA2a, aes(x = pro, color = Combine)) + 
+  geom_density(size = 1) +
+  labs(title = "", x = "Original Productivity (t/h)") +
+  scale_x_continuous(limits = c(minPRO, maxPRO)) +
+  theme(legend.text  = element_text(size = 20), 
+        legend.title = element_text(size = 20), 
+        plot.title   = element_text(size = 20),
+        axis.title.x = element_text(size = 15), 
+        axis.text.x  = element_text(size = 15),
+        axis.title.y = element_text(size = 10),
+        axis.text.y  = element_text(size = 10))
+
+p2 <- ggplot(data = HA2a, aes(x = pro1, color = Combine)) + 
+  geom_density(size = 1) +
+  labs(title = "", x = "Adjusted Productivity (t/h)") +
+  scale_x_continuous(limits = c(minPRO, maxPRO)) +
+  theme(legend.text  = element_text(size = 20), 
+        legend.title = element_text(size = 20), 
+        plot.title   = element_text(size = 20),
+        axis.title.x = element_text(size = 15), 
+        axis.text.x  = element_text(size = 15),
+        axis.title.y = element_text(size = 10),
+        axis.text.y  = element_text(size = 10))
+
+suppressWarnings(grid.arrange(p1, p2, ncol = 1))
+```
+
+## Adjusted Productivity in Machine States 4 & 5
+
+```{r, , comment=NA, echo=FALSE, fig.width = 10, fig.height = 6}
+plotTitle <- ""
+p1 <- ggmap(map) + 
+  geom_point(data = HA2a, aes(x = lon, y = lat, color = pro1), size = I(1)) +
+  labs(title = plotTitle, x = "", y = "") +
+  scale_colour_gradientn(colours = matlab.like(64), 
+                         guide = guide_colorbar(barwidth = 1, barheight = 25)) +
+  coord_cartesian(xlim = c(minX, maxX), ylim = c(minY, maxY)) +
+  theme(legend.position = "none") +
+  theme(axis.ticks = element_blank(), axis.text = element_blank())
+
+p2 <- ggmap(map) + 
+  geom_point(data = HA2a, aes(x = lon, y = lat, color = pro1), size = I(1)) +
+  labs(title = plotTitle, x = "", y = "") +
+  scale_colour_gradientn(colours = matlab.like(64), 
+                         guide = guide_colorbar(barwidth = 1, barheight = 25)) +
+  coord_cartesian(xlim = c(minX, maxX), ylim = c(minY, maxY)) +
+  facet_wrap(~ Combine) +
+  theme(axis.ticks = element_blank(), axis.text = element_blank())
+
+suppressWarnings(grid.arrange(p1, p2, ncol = 2))
+
+avgPro1 <- summaryBy(pro1 ~ Combine, data = HA2a, FUN = mean, na.rm = TRUE)[2]
+names(avgPro1) <- c("Avg Pro")
+row.names(avgPro1) <- sort(unique(HA2a$Combine))
+round(avgPro1, 1)
+```

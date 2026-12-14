@@ -1,0 +1,749 @@
+"SCIENTIFIC_NAME","Symbol","Group","Family","Duration","Growth_Habit","Native_Status","CAN","US","status"
+"ALNUS RUGOSA","ALINR","Dicot","Betulaceae","Perennial","Shrub
+
+Tree","CAN   N
+
+L48   N
+
+SPM   N","N","N","N"
+"ABIES GRANDIS","ABGR","Gymnosperm","Pinaceae","Perennial","Tree","CAN   N
+
+L48   N","N","N","N"
+"PINUS NIGRA","PINI","Gymnosperm","Pinaceae","Perennial","Tree","CAN   I
+
+L48   I","I","I","I"
+"MALUS ZUMI","MAZU2","Dicot","Rosaceae","Perennial","Shrub","L48   I",NA,"I","I"
+"PICEA ABIES","PIAB","Gymnosperm","Pinaceae","Perennial","Tree","CAN   I
+
+L48   I","I","I","I"
+"PRUNUS SERRULATA","PRSE3","Dicot","Rosaceae","Perennial","Tree","L48   I",NA,"I","I"
+"CEDRUS DEODARA","CEDE2","Gymnosperm","Pinaceae","Perennial","Tree","L48   I",NA,"I","I"
+"MAGNOLIA KOBUS","MAKO","Dicot","Magnoliaceae","Perennial","Shrub
+
+Tree","L48   I",NA,"I","I"
+"ROBINIA PSEUDOACACIA","ROPS","Dicot","Fabaceae","Perennial","Tree","CAN   I
+
+L48   N","I","N","I"
+"BETULA PENDULA","BEPE3","Dicot","Betulaceae","Perennial","Tree","CAN   I
+
+L48   I","I","I","I"
+"GLEDITSIA TRIACANTHOS","GLTR","Dicot","Fabaceae","Perennial","Shrub
+
+Tree","CAN   N
+
+L48   N","N","N","N"
+"FRAXINUS ORNUS","FROR2","Dicot","Oleaceae","","","None",NA,NA,NA
+"ACER RUBRUM","ACRU","Dicot","Aceraceae","Perennial","Tree","CAN   N
+
+L48   N","N","N","N"
+"SYRINGA RETICULATA","SYPE4","Dicot","Oleaceae","Perennial","Shrub
+
+Tree","L48   I",NA,"I","I"
+"CORNUS KOUSA","COKO2","Dicot","Cornaceae","Perennial","Tree","L48   I",NA,"I","I"
+"ACER SACCHARINUM","ACFL","Dicot","Aceraceae","Perennial","Tree","L48   N",NA,"N","N"
+"ACER NEGUNDO","ACNE2","Dicot","Aceraceae","Perennial","Tree","CAN   N
+
+L48   N","N","N","N"
+"MALUS FLORIBUNDA","MAFL80","Dicot","Rosaceae","Perennial","Shrub
+
+Tree","L48   I",NA,"I","I"
+"NYSSA SYLVATICA","NYBI","Dicot","Cornaceae","Perennial","Tree","L48   N",NA,"N","N"
+"PYRUS CALLERYANA","PYCA80","Dicot","Rosaceae","Perennial","Tree","L48   I",NA,"I","I"
+"ACER CAMPESTRE","ACCA5","Dicot","Aceraceae","Perennial","Shrub
+
+Tree","CAN   I
+
+L48   I","I","I","I"
+"PRUNUS CERASIFERA","PRCE2","Dicot","Rosaceae","Perennial","Tree","CAN   I
+
+L48   I","I","I","I"
+"ACER PALMATUM","ACPA2","Dicot","Aceraceae","Perennial","Shrub
+
+Tree","CAN   I
+
+L48   I","I","I","I"
+"CERCIS CANADENSIS","CECA4","Dicot","Fabaceae","Perennial","Shrub
+
+Tree","CAN   N
+
+L48   N","N","N","N"
+"ZELKOVA SERRATA","ZESE80","Dicot","Ulmaceae","Perennial","Tree","L48   I",NA,"I","I"
+"FAGUS SYLVATICA","FASY","Dicot","Fagaceae","Perennial","Tree","CAN   I
+
+L48   I","I","I","I"
+"CHAMAECYPARIS OBTUSA","CHOB8","Gymnosperm","Cupressaceae","","","None",NA,NA,NA
+"RHUS TYPHINA","RHTY","Dicot","Anacardiaceae","Perennial","Shrub
+
+Tree","CAN   N
+
+L48   N","N","N","N"
+"AESCULUS HIPPOCASTANUM","AEHI","Dicot","Hippocastanaceae","Perennial","Tree","CAN   I
+
+L48   I","I","I","I"
+"ULMUS GLABRA","ULGL","Dicot","Ulmaceae","Perennial","Tree","CAN   I
+
+L48   I","I","I","I"
+"CARPINUS BETULUS","CABE8","Dicot","Betulaceae","Perennial","Tree","L48   I",NA,"I","I"
+"BETULA NIGRA","BENI","Dicot","Betulaceae","Perennial","Tree","L48   N",NA,"N","N"
+"THUJA PLICATA","THPL","Gymnosperm","Cupressaceae","Perennial","Tree","AK   N
+
+CAN   N
+
+L48   N","N","N","N"
+"PRUNUS AVIUM","PRAV","Dicot","Rosaceae","Perennial","Tree","CAN   I
+
+L48   I","I","I","I"
+"TSUGA HETEROPHYLLA","TSHE","Gymnosperm","Pinaceae","Perennial","Tree","AK   N
+
+CAN   N
+
+L48   N","N","N","N"
+"PINUS","ABBAB","Gymnosperm","Pinaceae","Perennial","Tree","CAN   N
+
+L48   N
+
+SPM   N","N","N","N"
+"ACER PLATANOIDES","ACPL","Dicot","Aceraceae","Perennial","Tree","CAN   I
+
+L48   I","I","I","I"
+"PICEA GLAUCA","PIAL4","Gymnosperm","Pinaceae","Perennial","Tree","CAN   N
+
+L48   N","N","N","N"
+"QUERCUS RUBRA","QURU","Dicot","Fagaceae","Perennial","Tree","CAN   N
+
+L48   N","N","N","N"
+"CATALPA BIGNONIOIDES","CABI8","Dicot","Bignoniaceae","Perennial","Tree","CAN   I
+
+L48   N","I","N","I"
+"CATALPA","CABI8","Dicot","Bignoniaceae","Perennial","Tree","CAN   I
+
+L48   N","I","N","I"
+"CRATAEGUS OXYACANTHA","CRMO3","Dicot","Rosaceae","Perennial","Shrub
+
+Tree","AK   I
+
+CAN   I
+
+L48   I","I","I","I"
+"BETULA PAPYRIFERA","BEMI","Dicot","Betulaceae","Perennial","Shrub
+
+Subshrub","CAN   N
+
+L48   N","N","N","N"
+"TILIA AMERICANA","TIAM","Dicot","Tiliaceae","Perennial","Tree","CAN   I,N
+
+L48   N","I","N","I"
+"JUNIPERUS COMMUNIS","JUCO6","Gymnosperm","Cupressaceae","Perennial","Shrub
+
+Tree","AK   N
+
+CAN   N
+
+GL   N
+
+L48   N
+
+SPM   N","N","N","N"
+"QUERCUS PALUSTRIS","QUPA2","Dicot","Fagaceae","Perennial","Tree","CAN   N
+
+L48   N","N","N","N"
+"TILIA CORDATA","TICO2","Dicot","Tiliaceae","Perennial","Tree","CAN   I
+
+L48   I","I","I","I"
+"ACER PSEUDOPLATANUS","ACPS","Dicot","Aceraceae","Perennial","Tree","CAN   I
+
+L48   I","I","I","I"
+"PSEUDOTSUGA MENZIESII","PSME","Gymnosperm","Pinaceae","Perennial","Tree","CAN   N
+
+L48   N","N","N","N"
+"CRYPTOMERIA JAPONICA","CRJA3","Gymnosperm","Cupressaceae","Perennial","Tree","L48   I",NA,"I","I"
+"SORBUS ARIA","SOAR9","Dicot","Rosaceae","","","None",NA,NA,NA
+"PARROTIA PERSICA","PAPE18","Dicot","Hamamelidaceae","","","None",NA,NA,NA
+"MAGNOLIA","EDCH","Dicot","Thymelaeaceae","Perennial","Shrub","L48   I",NA,"I","I"
+"CERCIDIPHYLLUM JAPONICUM","CEJA2","Dicot","Cercidiphyllaceae","Perennial","Tree","L48   I",NA,"I","I"
+"SORBUS AUCUPARIA","SOAU","Dicot","Rosaceae","Perennial","Shrub
+
+Tree","AK   I
+
+CAN   I
+
+L48   I
+
+SPM   I","I","I","I"
+"MAGNOLIA GRANDIFLORA","MAGR4","Dicot","Magnoliaceae","Perennial","Tree","L48   N
+
+PR   I",NA,"N","N"
+"QUERCUS COCCINEA","QUCO2","Dicot","Fagaceae","Perennial","Tree","L48   N",NA,"N","N"
+"CORNUS FLORIDA","COFL2","Dicot","Cornaceae","Perennial","Shrub
+
+Tree","CAN   N
+
+L48   N","N","N","N"
+"CHAMAECYPARIS LAWSONIANA","CHLA","Gymnosperm","Cupressaceae","Perennial","Tree","L48   N",NA,"N","N"
+"QUERCUS ROBUR","QURO2","Dicot","Fagaceae","Perennial","Tree","CAN   I
+
+L48   I","I","I","I"
+"ACER CIRCINATUM","ACCI","Dicot","Aceraceae","Perennial","Shrub
+
+Tree
+
+Vine","AK   N?
+
+CAN   N
+
+L48   N","N","N","N"
+"LIQUIDAMBAR STYRACIFLUA","LIST2","Dicot","Hamamelidaceae","Perennial","Tree","L48   N",NA,"N","N"
+"JUGLANS NIGRA","JUNI","Dicot","Juglandaceae","Perennial","Tree","CAN   N
+
+L48   N","N","N","N"
+"CALOCEDRUS DECURRENS","CADE27","Gymnosperm","Cupressaceae","Perennial","Tree","L48   N",NA,"N","N"
+"CHAMAECYPARIS NOOTKATENSIS","CANO9","Gymnosperm","Cupressaceae","Perennial","Tree","AK   N
+
+CAN   N
+
+L48   N","N","N","N"
+"ULMUS AMERICANA","ULAM","Dicot","Ulmaceae","Perennial","Tree","CAN   N
+
+L48   N","N","N","N"
+"SORBUS AMERICANA","SOAM3","Dicot","Rosaceae","Perennial","Shrub
+
+Tree","CAN   N
+
+L48   N
+
+SPM   N","N","N","N"
+"FRAXINUS AMERICANA","FRAL3","Dicot","Oleaceae","Perennial","Tree","L48   N",NA,"N","N"
+"ACER MACROPHYLLUM","ACMA3","Dicot","Aceraceae","Perennial","Tree","CAN   N
+
+L48   N","N","N","N"
+"LIRIODENDRON TULIPIFERA","LITU","Dicot","Magnoliaceae","Perennial","Tree","CAN   N
+
+L48   N","N","N","N"
+"CASTANEA SATIVA","CASA27","Dicot","Fagaceae","Perennial","Tree","L48   I",NA,"I","I"
+"QUERCUS PHELLOS","QULA3","Dicot","Fagaceae","Perennial","Tree","L48   N",NA,"N","N"
+"CORNUS NUTTALLII","CONU4","Dicot","Cornaceae","Perennial","Tree","CAN   N
+
+L48   N","N","N","N"
+"SORBUS","AMELA2","Dicot","Rosaceae","","","L48   N",NA,"N","N"
+"POPULUS TRICHOCARPA","POBAT","Dicot","Salicaceae","Perennial","Tree","AK   N
+
+CAN   N
+
+L48   N","N","N","N"
+"MALUS","BRAN","Monocot","Poaceae","Perennial","Graminoid","CAN   N
+
+L48   N","N","N","N"
+"FRAXINUS EXCELSIOR","FREX80","Dicot","Oleaceae","Perennial","Tree","CAN   I
+
+L48   I","I","I","I"
+"PICEA","LEPI7","Lichen","Lecideaceae","","Lichenous","NA   N",NA,NA,NA
+"ILEX AQUIFOLIUM","ILAQ80","Dicot","Aquifoliaceae","Perennial","Shrub
+
+Tree","CAN   I
+
+HI   I
+
+L48   I","I","I","I"
+"SEQUOIADENDRON GIGANTEUM","SEGI2","Gymnosperm","Cupressaceae","Perennial","Tree","L48   N",NA,"N","N"
+"PINUS SYLVESTRIS","LUEL2","Dicot","Fabaceae","Perennial","Forb/herb","L48   N",NA,"N","N"
+"JUGLANS CINEREA","JUCI","Dicot","Juglandaceae","Perennial","Tree","CAN   N
+
+L48   N","N","N","N"
+"CORYLUS","COAM3","Dicot","Betulaceae","Perennial","Shrub","CAN   N
+
+L48   N","N","N","N"
+"ACER GRISEUM","ACGR14","Dicot","Aceraceae","","","None",NA,NA,NA
+"PINUS PONDEROSA","PIARA","Gymnosperm","Pinaceae","Perennial","Tree","L48   N",NA,"N","N"
+"CHAMAECYPARIS PISIFERA","CHPI12","Gymnosperm","Cupressaceae","Perennial","Tree","L48   W",NA,"W","W"
+"THUJA OCCIDENTALIS","THOC2","Gymnosperm","Cupressaceae","Perennial","Tree","CAN   N
+
+L48   N","N","N","N"
+"FRAXINUS PENNSYLVANICA","FRLA","Dicot","Oleaceae","Perennial","Tree","CAN   N
+
+L48   N","N","N","N"
+"ABIES CONCOLOR","ABCO","Gymnosperm","Pinaceae","Perennial","Tree","L48   N",NA,"N","N"
+"MALUS PUMILA","MAPU","Dicot","Rosaceae","Perennial","Tree","CAN   I
+
+L48   I
+
+SPM   I","I","I","I"
+"PRUNUS","PRAL5","Dicot","Rosaceae","Perennial","Shrub
+
+Tree","L48   N",NA,"N","N"
+"FICUS CARICA","FICA","Dicot","Moraceae","Perennial","Shrub
+
+Tree","L48   I
+
+PB   I
+
+PR   I",NA,"I","I"
+"PINUS CONTORTA","PICO","Gymnosperm","Pinaceae","Perennial","Tree","AK   N
+
+CAN   N
+
+L48   N","N","N","N"
+"POPULUS NIGRA","PODED","Dicot","Salicaceae","Perennial","Tree","CAN   N
+
+L48   N","N","N","N"
+"QUERCUS","LUSEH","Dicot","Fabaceae","Perennial","Forb/herb
+
+Subshrub","L48   N",NA,"N","N"
+"PRUNUS VIRGINIANA","PRVI","Dicot","Rosaceae","Perennial","Shrub
+
+Tree","AK   I,N
+
+CAN   N
+
+L48   N
+
+SPM   N","N","N","N"
+"CRATAEGUS","ARAR7","Dicot","Rosaceae","Perennial","Shrub","CAN   N
+
+L48   N","N","N","N"
+"CARPINUS","CABE8","Dicot","Betulaceae","Perennial","Tree","L48   I",NA,"I","I"
+"CORYLUS MAXIMA","COMA18","Dicot","Betulaceae","","","None",NA,NA,NA
+"CORNUS CONTROVERSA","COCO32","Dicot","Cornaceae","","","None",NA,NA,NA
+"AILANTHUS ALTISSIMA","AIAL","Dicot","Simaroubaceae","Perennial","Tree","CAN   I
+
+HI   I
+
+L48   I","I","I","I"
+"KOELREUTERIA PANICULATA","KOPA","Dicot","Sapindaceae","Perennial","Tree","L48   I",NA,"I","I"
+"SALIX BABYLONICA","SABA","Dicot","Salicaceae","Perennial","Tree","L48   I",NA,"I","I"
+"EUCALYPTUS","COCA48","Dicot","Myrtaceae","Perennial","Tree","HI   I",NA,NA,NA
+"ARAUCARIA ARAUCANA","ARAR23","Gymnosperm","Araucariaceae","","","None",NA,NA,NA
+"MALUS BACCATA","MABA","Dicot","Rosaceae","Perennial","Shrub
+
+Tree","CAN   I
+
+L48   I","I","I","I"
+"FRAXINUS VELUTINA","FRVE2","Dicot","Oleaceae","Perennial","Tree","L48   N",NA,"N","N"
+"CARPINUS CAROLINIANA","CACA18","Dicot","Betulaceae","Perennial","Shrub
+
+Tree","CAN   N
+
+L48   N","N","N","N"
+"CELTIS OCCIDENTALIS","CELAR","Dicot","Ulmaceae","Perennial","Shrub
+
+Tree","L48   N",NA,"N","N"
+"PRUNUS SUBHIRTELLA","PRSU4","Dicot","Rosaceae","Perennial","Tree","L48   I",NA,"I","I"
+"TRACHYCARPUS FORTUNEI","TRFO3","Monocot","Arecaceae","","","None",NA,NA,NA
+"METASEQUOIA GLYPTOSTROBOIDES","MEGL8","Gymnosperm","Cupressaceae","Perennial","Tree","L48   I",NA,"I","I"
+"AMELANCHIER CANADENSIS","AMCA4","Dicot","Rosaceae","Perennial","Shrub
+
+Tree","CAN   N
+
+L48   N","N","N","N"
+"ULMUS PUMILA","ULPU","Dicot","Ulmaceae","Perennial","Shrub
+
+Tree","CAN   I
+
+L48   I","I","I","I"
+"ACER","ACBU4","Dicot","Aceraceae","","","None",NA,NA,NA
+"CHAMAECYPARIS","CANO9","Gymnosperm","Cupressaceae","Perennial","Tree","AK   N
+
+CAN   N
+
+L48   N","N","N","N"
+"QUERCUS ACUTISSIMA","QUAC80","Dicot","Fagaceae","Perennial","Tree","L48   I",NA,"I","I"
+"ACER GINNALA","ACGI","Dicot","Aceraceae","Perennial","Shrub
+
+Tree","CAN   I
+
+L48   I","I","I","I"
+"PRUNUS SALICINA","PRSA3","Dicot","Rosaceae","","","None",NA,NA,NA
+"LIQUIDAMBAR","COPE80","Dicot","Myricaceae","Perennial","Shrub
+
+Subshrub","CAN   N
+
+L48   N","N","N","N"
+"CATALPA BUNGEI","CABU13","Dicot","Bignoniaceae","","","None",NA,NA,NA
+"PICEA OMORIKA","PIOM2","Gymnosperm","Pinaceae","","","None",NA,NA,NA
+"POPULUS","POAC5","Dicot","Salicaceae","Perennial","Tree","CAN   N
+
+L48   N","N","N","N"
+"CRATAEGUS PHAENOPYRUM","CRPH","Dicot","Rosaceae","Perennial","Shrub
+
+Tree","CAN   I
+
+L48   N","I","N","I"
+"CATALPA SPECIOSA","CASP8","Dicot","Bignoniaceae","Perennial","Tree","CAN   I
+
+L48   N","I","N","I"
+"PRUNUS DOMESTICA","PRDO","Dicot","Rosaceae","Perennial","Tree","CAN   I
+
+L48   I","I","I","I"
+"GINKGO BILOBA","GIBI2","Gymnosperm","Ginkgoaceae","Perennial","Tree","L48   I",NA,"I","I"
+"ACER NIGRUM","ACFL","Dicot","Aceraceae","Perennial","Tree","L48   N",NA,"N","N"
+"TSUGA CANADENSIS","TSCA","Gymnosperm","Pinaceae","Perennial","Tree","CAN   N
+
+L48   N","N","N","N"
+"ACER JAPONICUM","ACJA2","Dicot","Aceraceae","Perennial","Tree","CAN   I","I",NA,"I"
+"PAULOWNIA TOMENTOSA","PATO2","Dicot","Scrophulariaceae","Perennial","Tree","L48   I",NA,"I","I"
+"CORYLUS AMERICANA","COAM3","Dicot","Betulaceae","Perennial","Shrub","CAN   N
+
+L48   N","N","N","N"
+"ALNUS RUBRA","ALRU2","Dicot","Betulaceae","Perennial","Tree","AK   N
+
+CAN   N
+
+L48   N","N","N","N"
+"TSUGA MERTENSIANA","TSME","Gymnosperm","Pinaceae","Perennial","Tree","AK   N
+
+CAN   N
+
+L48   N","N","N","N"
+"PRUNUS SERRULA","PRSE3","Dicot","Rosaceae","Perennial","Tree","L48   I",NA,"I","I"
+"CORNUS","ASTE10","Dicot","Fabaceae","Perennial","Forb/herb","L48   N",NA,"N","N"
+"FRAXINUS","FRAL3","Dicot","Oleaceae","Perennial","Tree","L48   N",NA,"N","N"
+"ABIES","ABAL3","Gymnosperm","Pinaceae","Perennial","Tree","L48   I",NA,"I","I"
+"ULMUS PROCERA","ULPR","Dicot","Ulmaceae","Perennial","Tree","CAN   I
+
+L48   I","I","I","I"
+"PLATANUS ORIENTALIS","PLHI","Dicot","Platanaceae","Perennial","Tree","CAN   I
+
+L48   I","I","I","I"
+"POPULUS ALBA","POAL7","Dicot","Salicaceae","Perennial","Tree","CAN   I
+
+L48   I","I","I","I"
+"CORNUS MAS","COMA21","Dicot","Cornaceae","Perennial","Shrub
+
+Tree","L48   I",NA,"I","I"
+"ACER CISSIFOLIUM","ACCI5","Dicot","Aceraceae","","","None",NA,NA,NA
+"PICEA PUNGENS","PIPU","Gymnosperm","Pinaceae","Perennial","Tree","CAN   I
+
+L48   N","I","N","I"
+"CEDRUS","ACOX3","Dicot","Fabaceae","","","None",NA,NA,NA
+"PYRUS","ARAR7","Dicot","Rosaceae","Perennial","Shrub","CAN   N
+
+L48   N","N","N","N"
+"AESCULUS FLAVA","AEFL","Dicot","Hippocastanaceae","Perennial","Shrub
+
+Tree","L48   N",NA,"N","N"
+"SOPHORA JAPONICA","STJA9","Dicot","Fabaceae","Perennial","Tree","L48   I",NA,"I","I"
+"LABURNUM","LAAL8","Dicot","Fabaceae","","","None",NA,NA,NA
+"BETULA POPULIFOLIA","BEPO","Dicot","Betulaceae","Perennial","Tree","CAN   N
+
+L48   N","N","N","N"
+"ACER SACCHARUM","ACFL","Dicot","Aceraceae","Perennial","Tree","L48   N",NA,"N","N"
+"JUGLANS REGIA","JURE80","Dicot","Juglandaceae","Perennial","Tree","CAN   I
+
+L48   I","I","I","I"
+"MAGNOLIA ACUMINATA","MAAC","Dicot","Magnoliaceae","Perennial","Tree","CAN   N
+
+L48   N","N","N","N"
+"PINUS STROBUS","PIMO3","Gymnosperm","Pinaceae","Perennial","Tree","CAN   N
+
+L48   N","N","N","N"
+"QUERCUS SHUMARDII","QUAC2","Dicot","Fagaceae","Perennial","Tree","L48   N",NA,"N","N"
+"TILIA TOMENTOSA","TIPE","Dicot","Tiliaceae","Perennial","Tree","L48   I",NA,"I","I"
+"AESCULUS PAVIA","AEPA","Dicot","Hippocastanaceae","Perennial","Shrub
+
+Tree","CAN   I
+
+L48   N","I","N","I"
+"ABIES LASIOCARPA","ABLA","Gymnosperm","Pinaceae","Perennial","Tree","AK   N
+
+CAN   N
+
+L48   N","N","N","N"
+"MALUS YUNNANENSIS","MAYU2","Dicot","Rosaceae","Perennial","Tree","None",NA,NA,NA
+"PRUNUS PADUS","PRPA5","Dicot","Rosaceae","Perennial","Shrub
+
+Tree","AK   I
+
+CAN   I
+
+L48   I","I","I","I"
+"CRATAEGUS DOUGLASII","CRDO2","Dicot","Rosaceae","Perennial","Shrub
+
+Tree","AK   N
+
+CAN   N
+
+L48   N","N","N","N"
+"QUERCUS PRINUS","QUMI","Dicot","Fagaceae","Perennial","Tree","L48   N",NA,"N","N"
+"CRATAEGUS MOLLIS","CRMO2","Dicot","Rosaceae","Perennial","Shrub
+
+Tree","CAN   N
+
+L48   N","N","N","N"
+"PICEA SITCHENSIS","PISI","Gymnosperm","Pinaceae","Perennial","Tree","AK   N
+
+CAN   N
+
+L48   N","N","N","N"
+"CRATAEGUS MONOGYNA","CRME14","Dicot","Rosaceae","Perennial","Shrub
+
+Tree","CAN   I","I",NA,"I"
+"SYRINGA","SYCH3","Dicot","Oleaceae","","","None",NA,NA,NA
+"TAXODIUM DISTICHUM","TAAS","Gymnosperm","Cupressaceae","Perennial","Tree","L48   N",NA,"N","N"
+"QUERCUS FRAINETTO","QUFR","Dicot","Fagaceae","","","None",NA,NA,NA
+"PRUNUS LUSITANICA","PRLU","Dicot","Rosaceae","Perennial","Shrub
+
+Tree","L48   I",NA,"I","I"
+"PINUS MUGO","PIMU80","Gymnosperm","Pinaceae","Perennial","Shrub
+
+Tree","CAN   I
+
+L48   I","I","I","I"
+"ULMUS CARPINIFOLIA","ULPR","Dicot","Ulmaceae","Perennial","Tree","CAN   I
+
+L48   I","I","I","I"
+"ABIES BALSAMEA","ABBA","Gymnosperm","Pinaceae","Perennial","Tree","CAN   N
+
+L48   N
+
+SPM   N","N","N","N"
+"CLADRASTIS LUTEA","CLKE","Dicot","Fabaceae","Perennial","Tree","CAN   I
+
+L48   N","I","N","I"
+"CASTANEA","BRCA13","Lichen","Lecanoraceae","","Lichenous","NA   N",NA,NA,NA
+"PTEROCARYA STENOPTERA","PTST80","Dicot","Juglandaceae","Perennial","Tree","L48   I",NA,"I","I"
+"ILEX","ILAM","Dicot","Aquifoliaceae","Perennial","Shrub
+
+Tree","L48   N",NA,"N","N"
+"ARBUTUS MENZIESII","ARME","Dicot","Ericaceae","Perennial","Tree","CAN   N
+
+L48   N","N","N","N"
+"LARIX DECIDUA","LADE2","Gymnosperm","Pinaceae","Perennial","Tree","CAN   I
+
+L48   I","I","I","I"
+"SYRINGA VULGARIS","SYVU","Dicot","Oleaceae","Perennial","Shrub","CAN   I
+
+L48   I","I","I","I"
+"CRATAEGUS CRUS-GALLI","CRCR2","Dicot","Rosaceae","Perennial","Shrub
+
+Tree","CAN   N
+
+L48   N","N","N","N"
+"SORBUS ALNIFOLIA","SOAL9","Dicot","Rosaceae","","","None",NA,NA,NA
+"PRUNUS SEROTINA","PRAL7","Dicot","Rosaceae","Perennial","Tree","L48   N",NA,"N","N"
+"QUERCUS MACROCARPA","QUMA2","Dicot","Fagaceae","Perennial","Shrub
+
+Tree","CAN   N
+
+L48   N","N","N","N"
+"ACER GLABRUM","ACGL","Dicot","Aceraceae","Perennial","Shrub
+
+Tree","AK   I?
+
+CAN   N
+
+L48   N","N","N","N"
+"SALIX ALBA","SAAL2","Dicot","Salicaceae","Perennial","Tree","CAN   I
+
+L48   I","I","I","I"
+"BETULA PLATYPHYLLA","BEPL2","Dicot","Betulaceae","Perennial","Tree","L48   I",NA,"I","I"
+"MALUS SARGENTII","MASA9","Dicot","Rosaceae","Perennial","Shrub","L48   I",NA,"I","I"
+"ARBUTUS UNEDO","ARUN4","Dicot","Ericaceae","Perennial","Shrub
+
+Tree","L48   I",NA,"I","I"
+"PICEA MARIANA","PIMA","Gymnosperm","Pinaceae","Perennial","Tree","AK   N
+
+CAN   N
+
+L48   N
+
+SPM   N","N","N","N"
+"PINUS BANKSIANA","PIBA2","Gymnosperm","Pinaceae","Perennial","Tree","CAN   N
+
+L48   N","N","N","N"
+"ABIES FRASERI","ABFR","Gymnosperm","Pinaceae","Perennial","Tree","L48   N",NA,"N","N"
+"MORUS ALBA","MOAL","Dicot","Moraceae","Perennial","Shrub
+
+Tree","CAN   I
+
+HI   I
+
+L48   I","I","I","I"
+"LABURNUM ANAGYROIDES","LAAN2","Dicot","Fabaceae","Perennial","Tree","CAN   I
+
+L48   I","I","I","I"
+"THUJA","PLOR80","Gymnosperm","Cupressaceae","Perennial","Shrub
+
+Tree","L48   I
+
+PR   I",NA,"I","I"
+"MALUS DOMESTICA","MAPU","Dicot","Rosaceae","Perennial","Tree","CAN   I
+
+L48   I
+
+SPM   I","I","I","I"
+"CORYLUS COLURNA","COCO30","Dicot","Betulaceae","","","None",NA,NA,NA
+"PRUNUS MAACKII","PRMA9","Dicot","Rosaceae","","","None",NA,NA,NA
+"ARALIA ELATA","AREL8","Dicot","Araliaceae","Perennial","Tree","CAN   I
+
+L48   I","I","I","I"
+"CASTANEA CRENATA","CACR27","Dicot","Fagaceae","Perennial","Tree","L48   I",NA,"I","I"
+"VIBURNUM LENTAGO","VILE","Dicot","Caprifoliaceae","Perennial","Shrub
+
+Tree","CAN   N
+
+L48   N","N","N","N"
+"POPULUS TREMULOIDES","POTR5","Dicot","Salicaceae","Perennial","Tree","AK   N
+
+CAN   N
+
+L48   N
+
+SPM   N","N","N","N"
+"FRAXINUS NIGRA","FRNI","Dicot","Oleaceae","Perennial","Tree","CAN   N
+
+L48   N","N","N","N"
+"AESCULUS GLABRA","AEGL","Dicot","Hippocastanaceae","Perennial","Tree","CAN   N
+
+L48   N","N","N","N"
+"JUNIPERUS VIRGINIANA","JUHO2","Gymnosperm","Cupressaceae","Perennial","Subshrub","AK   N
+
+CAN   N
+
+L48   N
+
+SPM   N","N","N","N"
+"HALESIA MONTICOLA","HATEM","Dicot","Styracaceae","Perennial","Tree","L48   N",NA,"N","N"
+"JUNIPERUS","JUAR3","Gymnosperm","Cupressaceae","Perennial","Tree","L48   N",NA,"N","N"
+"SALIX","SAAE6","Dicot","Salicaceae","","","None",NA,NA,NA
+"LIRIODENDRON CHINENSE","LICH6","Dicot","Magnoliaceae","","","None",NA,NA,NA
+"FRAXINUS LATIFOLIA","FRLA","Dicot","Oleaceae","Perennial","Tree","CAN   N
+
+L48   N","N","N","N"
+"FRAXINUS QUADRANGULATA","FRQU","Dicot","Oleaceae","Perennial","Tree","CAN   N
+
+L48   N","N","N","N"
+"OXYDENDRUM ARBOREUM","OXAR","Dicot","Ericaceae","Perennial","Shrub
+
+Tree","L48   N",NA,"N","N"
+"MALUS SPECTABILIS","MASP9","Dicot","Rosaceae","Perennial","Tree","L48   I",NA,"I","I"
+"TAXUS BACCATA","TABA80","Gymnosperm","Taxaceae","Perennial","Shrub
+
+Tree","L48   I",NA,"I","I"
+"ALNUS","ALCO13","Dicot","Betulaceae","Perennial","Tree","L48   I",NA,"I","I"
+"PICEA ENGELMANNII","PIEN","Gymnosperm","Pinaceae","Perennial","Tree","CAN   N
+
+L48   N","N","N","N"
+"TILIA PLATYPHYLLOS","TIPL","Dicot","Tiliaceae","Perennial","Tree","CAN   I
+
+L48   I","I","I","I"
+"MAGNOLIA DENUDATA","MADE7","Dicot","Magnoliaceae","","","None",NA,NA,NA
+"JUGLANS","CAGL8","Dicot","Juglandaceae","Perennial","Tree","CAN   N
+
+L48   N","N","N","N"
+"LAURUS NOBILIS","LANO80","Dicot","Lauraceae","Perennial","Tree","L48   I",NA,"I","I"
+"QUERCUS GARRYANA","QUGA4","Dicot","Fagaceae","Perennial","Shrub
+
+Tree","CAN   N
+
+L48   N","N","N","N"
+"JUGLANS AILANTHIFOLIA","JUAI2","Dicot","Juglandaceae","Perennial","Tree","L48   I",NA,"I","I"
+"ALNUS CORDATA","ALCO13","Dicot","Betulaceae","Perennial","Tree","L48   I",NA,"I","I"
+"PINUS GRIFFITHII","PIWA3","Gymnosperm","Pinaceae","Perennial","Tree","L48   I",NA,"I","I"
+"PINUS MONTICOLA","LUMO4","Dicot","Fabaceae","Perennial","Forb/herb","L48   N",NA,"N","N"
+"CASTANEA DENTATA","CADE12","Dicot","Fagaceae","Perennial","Tree","CAN   N
+
+L48   N","N","N","N"
+"ACER TATARICUM","ACGI","Dicot","Aceraceae","Perennial","Shrub
+
+Tree","CAN   I
+
+L48   I","I","I","I"
+"ULMUS","ULAL","Dicot","Ulmaceae","Perennial","Tree","L48   N",NA,"N","N"
+"RHUS","COCO10","Dicot","Anacardiaceae","Perennial","Shrub
+
+Tree","CAN   I
+
+L48   I","I","I","I"
+"PTELEA TRIFOLIATA","PTTR","Dicot","Rutaceae","Perennial","Shrub
+
+Tree","CAN   N
+
+L48   N","N","N","N"
+"THUJA ORIENTALIS","PLOR80","Gymnosperm","Cupressaceae","Perennial","Shrub
+
+Tree","L48   I
+
+PR   I",NA,"I","I"
+"PINUS JEFFREYI","PIJE","Gymnosperm","Pinaceae","Perennial","Tree","L48   N",NA,"N","N"
+"TAXODIUM ASCENDENS","TAAS","Gymnosperm","Cupressaceae","Perennial","Tree","L48   N",NA,"N","N"
+"SALIX MATSUDANA","SAMA13","Dicot","Salicaceae","Perennial","Shrub","L48   I",NA,"I","I"
+"AMELANCHIER LAEVIS","AMLA","Dicot","Rosaceae","Perennial","Shrub
+
+Tree","CAN   N
+
+L48   N
+
+SPM   N","N","N","N"
+"CORYLUS AVELLANA","COAV80","Dicot","Betulaceae","Perennial","Shrub
+
+Tree","CAN   I
+
+L48   I","I","I","I"
+"JUNIPERUS CHINENSIS","JUCH4","Gymnosperm","Cupressaceae","Perennial","Shrub
+
+Tree","None",NA,NA,NA
+"LABURNUM ALPINUM","LAAL8","Dicot","Fabaceae","","","None",NA,NA,NA
+"HIPPOPHAE RHAMNOIDES","HIRH80","Dicot","Elaeagnaceae","Perennial","Shrub
+
+Tree","CAN   I","I",NA,"I"
+"CORNUS RACEMOSA","CORA6","Dicot","Cornaceae","Perennial","Shrub","CAN   N
+
+L48   N","N","N","N"
+"FICUS","ARCAS5","Dicot","Asteraceae","Biennial
+
+Perennial","Forb/herb","AK   N
+
+CAN   N
+
+L48   N","N","N","N"
+"FAGUS GRANDIFOLIA","FAGR","Dicot","Fagaceae","Perennial","Tree","CAN   N
+
+L48   N","N","N","N"
+"MALUS TRANSITORIA","MATR7","Dicot","Rosaceae","Perennial","Shrub
+
+Tree","None",NA,NA,NA
+"MAGNOLIA VIRGINIANA","MATR","Dicot","Magnoliaceae","Perennial","Tree","L48   N",NA,"N","N"
+"MESPILUS GERMANICA","MEGE4","Dicot","Rosaceae","","","None",NA,NA,NA
+"ALNUS GLUTINOSA","ALGL2","Dicot","Betulaceae","Perennial","Tree","CAN   I
+
+L48   I","I","I","I"
+"RHAMNUS PURSHIANA","FRPU7","Dicot","Rhamnaceae","Perennial","Shrub
+
+Tree","CAN   N
+
+L48   N","N","N","N"
+"POPULUS TREMULA","POTR10","Dicot","Salicaceae","Perennial","Tree","L48   I",NA,"I","I"
+"MAGNOLIA STELLATA","MAST6","Dicot","Magnoliaceae","Perennial","Tree","L48   I",NA,"I","I"
+"PINUS PARVIFLORA","PIPA12","Gymnosperm","Pinaceae","","","None",NA,NA,NA
+"PRUNUS ARMENIACA","PRAR3","Dicot","Rosaceae","Perennial","Tree","L48   I",NA,"I","I"
+"ACER SPICATUM","ACSP2","Dicot","Aceraceae","Perennial","Shrub
+
+Tree","CAN   N
+
+L48   N
+
+SPM   N","N","N","N"
+"ABIES PROCERA","ABPR","Gymnosperm","Pinaceae","Perennial","Tree","L48   N",NA,"N","N"
+"PRUNUS TRILOBA","PRTR3","Dicot","Rosaceae","Perennial","Shrub
+
+Tree","L48   I",NA,"I","I"
+"ALBIZIA JULIBRISSIN","ALJU","Dicot","Fabaceae","Perennial","Shrub
+
+Tree","L48   I",NA,"I","I"
+"MALUS HUPEHENSIS","MAHU2","Dicot","Rosaceae","Perennial","Shrub
+
+Tree","L48   I",NA,"I","I"
+"ACER BARBATUM","ACFL","Dicot","Aceraceae","Perennial","Tree","L48   N",NA,"N","N"
+"QUERCUS MYRSINIFOLIA","QUGL2","Dicot","Fagaceae","","","None",NA,NA,NA
+"CATALPA OVATA","CAOV5","Dicot","Bignoniaceae","Perennial","Tree","CAN   I
+
+L48   I","I","I","I"
+"PYRUS COMMUNIS","PYCO","Dicot","Rosaceae","Perennial","Tree","CAN   I
+
+L48   I","I","I","I"
+"KALOPANAX SEPTEMLOBUS","KASE","Dicot","Araliaceae","Perennial","Tree","L48   I",NA,"I","I"
+"PRUNUS AMYGDALUS","PRDU","Dicot","Rosaceae","Perennial","Tree","L48   I",NA,"I","I"
+"PRUNUS EMARGINATA","PREM","Dicot","Rosaceae","Perennial","Shrub
+
+Tree","CAN   N
+
+L48   N","N","N","N"

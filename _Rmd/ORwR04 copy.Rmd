@@ -1,0 +1,1098 @@
+---
+title: "Numerical Analysis"
+author: "Robert A. Stevens"
+date: '`r Sys.Date()`'
+output: html_document
+---
+
+```{r, comment=NA, echo=FALSE, warning=FALSE, message=FALSE}
+knitr::opts_chunk$set(comment=NA, echo=TRUE, warning=FALSE, message=FALSE)
+
+library(sfsmisc)
+library(MASS)
+library(matrixcalc)
+library(pracma)
+```
+
+from *Operations Research with R* at
+
+http://www.rblog.uni-freiburg.de/2017/06/25/operations-research-with-r/
+
+File "4_Numerics.pdf"
+
+Computational Economics Practice
+
+Winter Term 2015/16
+
+Stefan Feuerriegel
+
+### Today's Lecture
+
+#### Objectives
+
+1. Understanding how computers store and handle numbers
+
+2. Repeating basic operations in linear algebra and their use in R
+
+3. Recapitulating the concept of derivatives and the Taylor approximation
+
+4. Formulating necessary and suf?cient conditions for optimality
+
+#### Outline
+
+1. Number Representations
+
+2. Linear Algebra
+
+3. Differentiation
+
+4. Taylor Approximation
+
+5. Optimality Conditions
+
+6. Wrap-Up
+
+## 1. Number Representations
+
+### Positional Notation
+
+Method of representing numbers
+
+Same symbol for different orders of magnitude (!= Roman numerals)
+
+Format is dn·dn-1 ... d2·d1 = dn·b^n-1 + dn-1·b^n-2 + ... + d2·b + d1
+
+- b base of the number
+
+- n number of digits
+
+- d digit in the i-th position of the number
+
+Example: 752 = 73·10^2 + 52·10 + 21
+
+### Base Conversions
+
+Numbers can be converted between bases
+
+- Base 10 is default
+
+- Binary system with base 2 common for computers
+
+Example: 752 in base 10 equals 1 011 110 000 in base 2
+
+Conversion from base b into base 10 via
+
+    dn·b^n-1 + dn-1·b^n-2 + ... + d2·b + d1
+
+Example: 101 101 011 in base 2
+
+```
+1·2^8 + 0·2^7 + 1·2^6 + 1·2^5 + 0·2^4 + 1·2^3 + 0·2^2 + 1·2^1 + 1  
+= 1·256 + 0·128 + 1·64 + 1·32 + 0·16 + 1·8 + 0·4 + 1·2 + 1  
+= 363 in base 10
+```
+
+Convert the number 10 011 010 from base 2 into base 10
+
+- 262
+
+- 138
+
+- 154
+
+Convert the number 723 from base 10 into base 2
+
+- 111 010 011
+
+- 10 011 010 011
+
+- 1 011 010 011
+
+Conversion scheme of number s1 from base 10 into base b:
+
+Start Integer part of division Remainder
+----- ------------------------ --------------
+s1    s2 := [s1/b]             r1 := s1 mod b
+s2    s3 := [s2/b]             r2 := s2 mod b
+...   ...                      ...
+sm    [sm/b] != 0              rm := sm mod b
+
+The result is r1·r2...·rm
+
+Example: convert 363 from base 10 into base 2
+
+Calculation steps:
+	
+Start Integer division by 2 Remainder
+----- --------------------- ---------
+  363                   181         1
+  181                    90         1
+   90                    45         0
+   45                    22         1
+   22                    11         0
+   11                     5         1
+    5                     2         1
+    2                     1         0
+    1                     0         1
+
+Result: 101 101 011 in base 2
+
+### Base Conversions in R
+
+Load necessary library sfsmisc:
+
+```{r, eval=FALSE}
+library(sfsmisc)
+```
+
+Call function digitsBase(s, base=b) to convert s into base b:
+
+```{r}
+# convert the number 450 from base 10 into base 8
+digitsBase(450, base = 8)
+```
+
+Call strtoi(d, base = b) to convert d from base b into base 10:
+
+```{r}
+# convert the number 10101 from base 2 into base 10
+strtoi(10101, base = 2)
+```
+
+### Floating-Point Representation
+
+- Floating point is the representation to approximate real numbers in computing
+
+    (-1)^sign · significand · base^exponent
+
+- Significand and exponent have a fixed number of digits
+
+- More digits for the significand (or mantissa) increase accuracy
+
+- The exponent controls the range of numbers
+
+- Examples
+
+```
+ 256.78 -> +2.5678·10^2
+-256.78 -> -2.5678·10^2
+0.00365 -> +3.6500·10^-3
+```
+
+- Very large and very small numbers are often written in scientific notation (also named E notation)
+
+```
+2.2e6 = 2.2·10^6 = 2,200,000 
+3.4e^-2 = 0.034
+```
+
+### Limited Precision of Floating-Point Numbers
+
+The limited precision of a computer leads false results:
+
+```{r}
+x <- 10^30 + 10^(-20)
+x - 10^30
+
+sin(pi) == 0
+
+3 - 2.9 == 0.1
+```
+
+Workaround is to use round(x) but this cuts all non-integer digits:
+
+```{r}
+round(sin(pi))
+```
+
+A better method is to use a tolerance for the comparison:
+
+```{r}
+a <- 3 - 2.9
+b <- 0.1
+tol <- 1e-10
+abs(a - b) <= tol
+```
+
+Numbers that are too large can cause an overflow:
+
+```{r}
+2*10^900
+```
+
+## 2. Linear Algebra
+
+### Dot Product
+
+The dot product (or scalar product) takes two equal-size vectors and returns a scalar, as defined by
+
+    a·b = a^T*b = sum(ai*bi, i = 1:n) = a1*b1 + a2*b2 + ... + an*bn
+
+with 
+
+    a = [a1, a2, ..., an]^T in Rn
+    b = [b1, b2, ..., bn]^T in Rn
+
+Usage in R via the operator %*%
+
+```{r}
+A <- c(1, 2, 3)
+B <- c(4, 5, 6)
+A %*% B
+
+# deletes dimensions which have only one value
+drop(A %*% B)
+```
+
+### Properties of the Dot Product
+
+Cummutative
+
+    a·b = b·a
+
+Distributive over vector addition
+
+    a·(b + c) = a·b + a·c
+
+Bilinear
+
+    a·(rb + c) = r(a·b) + a·b with r in R
+
+Scalar multiplication
+
+    (r1a)·(r2b) = r1r2(a·b) with r1, r2 in R
+
+Two non-zero vector a and b are orthogonal if and only if a·b = 0
+
+### (Vector) Norm
+
+The norm is a real number which gives us information about the "length" or "magnitude" of a vector.
+
+It is defined as ||·|| -> R>=0 such that:
+
+1. ||x|| > 0 if x != [0, ..., 0]^T and ||x|| = 0 if and only if x = [0, ..., 0]^T
+
+2. ||rx|| = ||r|| ||x|| for any scalar r in R
+
+3. ||x + y|| <= ||x|| + ||y||
+
+This definition is highly abstract, many variants exist.
+
+The so-called inner product <a, b> is a generalization to abstract vector spaces over a field of scalars (e.g. C).
+
+## Common Variants of Vector Norms
+
+The absolute-value norm equals the absolute value, i. e.
+
+    ||x|| = |x| for x in R
+
+The Euclidean norm (or L2-norm) is the intuitive notion of length
+
+    ||x||^2 = sqrt(x·x) = sqrt(x1^2 + ... + xn^2)
+
+The Manhattan norm (or L^1 -norm) is the distance on a rectangular grid
+
+    ||x||1 = sum(|xi|, i = 1:n)
+
+Their generalization is the p-norm
+
+    ||x||p = (sum(|xi|^p, i = 1:n)^(1/p) for p >= 1
+
+### L^1-Norm vs. L^2-Norm
+
+Question: What is the distance d = bottom left -> top right in L^1-norm and L^2-norm?
+
+- ||d||1 = 8, ||d||2 = 16
+
+- ||d||1 = 8, ||d||2 = sqrt(32)
+
+- ||k||1 = sqrt(32), ||d||2 = 8
+
+### Vector Norms in R
+
+No default built-in function, instead calculate the L1- and L2-norm manually:
+
+```{r}
+x <- c(1, 2, 3)
+sum(abs(x)) # L1-norm
+
+sqrt(sum(x^2)) # L2-norm
+```
+
+The p-norm needs to be computed as follows:
+
+```{r}
+(sum(abs(x)^3))^(1/3) # 3-norm
+```
+
+### Scalar Multiplication
+
+Definition: lambda x = x lambda = [lambda x1, ..., lambda xn]^T
+
+```
+lambda A = A lambda = 
+
+|lambda a11 ··· lambda a1m|  
+|...                      |  
+|lambda an1 ···        anm|  
+```
+
+Use the default multiplication operator \*:
+
+```{r}
+5*c(1, 2, 3)
+
+m <- matrix(c(1, 2, 3, 4, 5, 6), ncol = 3)
+m
+
+5*m
+```
+
+### Transpose
+
+The transpose of a matrix A is another matrix AT where the values in columns and rows are flipped:
+
+    A^T := [aji]ij
+
+Example: 
+
+```
+|1 3 5|^T
+|2 4 6|
+
+=
+
+|1 2|
+|3 4|
+|5 6|
+```
+
+Transpose via t(A):
+
+```{r}
+m
+t(m)
+```
+
+### Matrix-by-Vector Multiplication
+
+Definition: Ax = 
+
+```
+|a11 a12 ... a1m| |x1|
+|a21 a22 ... a2m| |x2|
+|.              | |. |
+|.              | |. |
+|.              | |. |
+|an1 an2 ... anm| |xn|
+
+ = 
+
+|a11 x1 + a12 x2 + ··· + a1m xn|
+|a21 x1 + a22 x2 + ··· + a2m xn|
+|.                             |
+|.                             |
+|.                             |
+|an1 x1 + an2 x2 + ··· + anm xn|
+```
+
+with A in Rn×m , x in Rn and Ax in Rn
+
+Use operator %*% in R:
+
+```{r}
+m %*% x
+```
+
+### Element-Wise Matrix Multiplication
+
+For matrices A in R^n×m and B in R^n×m, it returns a matrix C in R^n×m defined as
+
+    cij = aij*bij
+
+The default multiplication operator \* performs an element-wise multiplication:
+
+```{r}
+m
+m*m
+```
+
+### Matrix-by-Matrix Multiplication
+
+Given matrices A in R^n×m and B in R^m×l, then the matrix multiplication obtains C = AB in R^n×l, defined by
+
+    cij = sum(aik bkj, k = 1:m)
+
+It is implemented by the operator %\*%
+
+```{r}
+m
+t(m)
+m %*% t(m)
+```
+
+### Identity Matrix
+
+The identity matrix:
+
+    I_n = diag(1, 1, ..., 1) in R^n×n
+
+is a square matrix with 1s on the diagonal and 0s elsewhere.
+
+It fulfills:
+
+    I_n A = A I_m = A
+
+given a matrix A in R^n×m.
+
+The command diag(n) creates an identity matrix of size n × n:
+
+```{r}
+diag(3)
+```
+
+### Matrix Inverse
+
+The inverse of a square matrix A is a matrix A^-1 such that:
+
+    AA^-1 = I
+    
+Note that generally this is != A^-1 A.
+
+A square matrix has an inverse if and only if its determinant det A != 0.
+
+The direct calculation is numerically highly unstable, and thus one often rewrites the problem to solve a system of linear equations.
+
+### Matrix Inverse in R
+
+solve() calculates the inverse A^-1 of a square matrix A:
+
+```{r}
+sq.m <- matrix(c(1, 2, 3, 4), ncol = 2)
+sq.m
+
+solve(sq.m)
+
+sq.m %*% solve(sq.m) - diag(2) # post check
+```
+
+### Pseudoinverse
+
+The pseudoinverse A^+ in R^m×n is a generalization of the inverse of a matrix A in R^n×m, fulfilling among others
+
+    AA+ = I
+
+ginv(A) inside the library MASS calculates the pseudoinverse:
+
+```{r}
+#library(MASS)
+
+ginv(m)
+
+m %*% ginv(m)
+```
+
+If AA+ is invertible, it is given by:
+
+    A+ := A^T (AA^T)^-1
+
+### Determinant
+
+The determinant det A is a useful value for a square matrix A, relating to e.g. the region it spans.
+
+A square matrix is also invertible if and only if det A != 0.
+
+### Calculation
+
+The determinant of of a 2 × 2 matrix A is defined by:
+
+```
+det A = 
+
+|a11 a12|
+|a21 a22|
+
+= a11*a22 - a12*a21
+```
+
+A similar simple rule exists for matrices of size 3 × 3, for all others one usually utilizes the Leibniz or the Laplace formula.
+
+Calculation in R is via det(A):
+
+```{r}
+det(sq.m)
+```
+
+### Eigenvalues and Eigenvectors
+
+An eigenvector v of a square matrix A is a vector that does not change its direction under the linear transformation by A in R^n×n.
+
+This is given by:
+
+    Av = lambda v for v != [0, ... 0]^T in R^n
+
+where lambda in R is the eigenvalue associated with the eigenvector v.
+
+Example: the matrix A = 
+
+|2 0 1|
+|0 2 0|
+|1 0 2|
+
+has the following eigenvectors and eigenvalues:
+
+- lambda 1 = 1, v1 = [1, 0, -1]^T
+
+- lambda 2 = 2, v2 = [0, 1,  0]^T
+
+- lambda 3 = 3, v3 = [1, 0,  1]^T
+
+Geometric interpretation: 
+
+- Matrix A stretches the vector v but does not change its direction
+
+- v is an eigenvector of A
+
+### Question
+
+Given A = 
+
+|1 0 0|
+|1 2 0|
+|2 3 3|
+
+Which of the following?is not an eigenvector/eigenvalue pair?
+
+- lambda 1 = 1, v1 = [2/3, - 2/3, 1/3]^T
+
+- lambda 2 = 2, v2 = [2, 1, 1]
+
+- lambda 3 = 3, v3 = [0, 0, 1]^T
+
+### Eigenvalues and Eigenvectors in R
+
+Eigenvalues and eigenvectors of a square matrix A via eigen(A):
+
+```{r}
+sq.m
+
+e <- eigen(sq.m)
+e$val # eigenvalues
+
+e$vec # eigenvectors
+```
+
+### Definiteness of Matrices
+
+The definiteness of a matrix helps in determining the nature of optima.
+
+Definitions:
+
+- The symmetric matrix A in R^n×n is positive definite if
+
+    xT Ax > 0 for all x != [0, ..., 0]^T
+
+- The symmetric matrix A in R^n×n is positive semi-definite if
+
+    x^T Ax >= 0 for all x != [0, ..., 0]^T
+
+### Example
+
+The identity matrix I2 = 
+
+|1 0|
+|1 0|
+
+is positive definite, since
+
+x^T I2 x = |z1 z2| |1 0|  = z1^2 + z2^2 < 0 for all z != [0, 0]^T
+                   |0 1|
+
+### Positive Definiteness
+
+- Tests for positive definiteness
+
+- Evaluating x^T Ax for all x is impractical
+
+- All eigenvalues lambdai of A are positive
+
+- Check if all upper-left sub-matrices have positive determinants (Sylvester's criterion)
+
+### Definiteness Tests in R
+
+The library matrixcalc offers methods to test all variants of definiteness
+
+```{r}
+#library(matrixcalc)
+
+I <- diag(3)
+I
+
+is.negative.definite(I)
+is.positive.definite(I)
+
+C <- matrix(c(-2, 1, 0, 1, -2, 1, 0, 1, -2), nrow = 3, byrow = TRUE)
+C
+
+is.positive.semi.definite(C)
+is.negative.semi.definite(C)
+```
+
+## 3. Differentiation
+
+
+### Differentiability
+
+Definition: Let f: D in R^n -> R be a function and x0 in D
+
+- f is differentiable at the point x0 if the following limit exists
+
+f'(x0) = df/dx(x0) = lim [f(x0 + e) - f(x0)]/e, e -> 0
+
+the limit f'(x0) is called the derivative of f at the point x0
+
+- If it is differentiable for all x in D, then f is differentiable with derivative f'
+
+Remarks
+
+- Similarly, the 2nd derivative f'' and, by induction, the n-th derivative f^(n)
+
+- Geometrically, f'(x0) is the slope of the tangent to f(x) at x0
+
+Examples
+
+- continuous, differentiable 
+
+- continuous, not differentiable 
+
+- discontinuous, not differentiable
+
+Question: What is correct for the function f(x) = (2x -1)/(x + 2)?
+
+- Continuous and differentiable
+
+- Continuous but not differentiable
+
+- Discontinuous and not differentiable
+
+### Chain Rule
+
+Let v(x) be a differentiable function, then the chain rule gives
+
+    du(v(x))/dx = du/dx = (du/dv)(dv/dx)
+
+Example: Given u(v(x)) = sin(pi*v*x), then
+
+    du(v(x))/dx = (d(sin(pi*v*x)/dv)(d(pi*v*x)/dx) = cos(pi*v*x)*pi*v
+
+Question: What is the derivative of log(4 - x)?
+    + 1/(x - 4)
+    + 4/x
+    + 1/(4 - x)
+
+### Partial Derivative
+
+The partial derivative with respect to xi is given by:
+
+    df(x)/dxi := lim [f(x1 , ..., xi + e, ..., xn) - f (x1 , ..., xi , ..., xn)]/e, e -> 0
+
+f is called partially differentiable, if f is differentiable at each point with respect to all variables.
+
+Partial derivatives can be exchanged in their order:
+
+    d(df/dxj)/dxi = d(df/dxi)/dxj
+
+### Derivatives in R
+
+The function D(f, "x") derives an expression f symbolically
+
+```{r}
+f <- expression(x^5 + 2*y^3 + sin(x) - exp(y))
+
+D(f, "x")
+D(D(f, "y"), "y")
+D(D(f, "x"), "y")
+```
+
+To compute the derivative at a specific point, we use eval(expr)
+
+```{r}
+eval(D(f, "x"), list(x = 2, y = 1))
+```
+
+### Finite Differences
+
+Numerical methods to approximate derivatives numerically.
+
+Use a step size h, usually of order 10^-6.
+
+Forward differences
+
+    f'(x) = [f(x + h) - f(x)]/h
+
+Backward differences
+
+    f'(x) = [f(x) - h]/h
+
+Centered differences
+
+    f'(x) = [f(x + h) - f(x - h)]/2h
+
+### Higher-Order Differences
+
+Use the previous formulae to derive 2nd order central differences:
+
+    f''(x) ~ [f'(x + h) - f'(x)]/h
+    ~ [[f(x + h) - f(x)]/h - [f(x) - f(x - h)]/h]/h
+    = [f(x + h) - 2f(x) + f(x - h]/)h^2
+
+### Finite Differences in R
+
+Question:
+
+- Given f(x) = sin(x)
+
+- Set h <- 10e^-6
+
+- How to calculate the derivative at x = 2 with centered differences in R?
+    + (sin(2 + h) - sin(2 - h))/(2*h)
+    + (sin(2 + h) - sin(2 - h))/2*h
+    + (sin(2 + h) - sin(2))/(2*h)
+
+### Gradient and Hessian Matrix
+
+Gradient of f: Rn -> Rn
+
+```
+grad f(x) =
+
+| df(x)/dx1 |
+| .         |
+| .         |
+| .         |
+| df(x)/dxn |
+```
+
+The second derivatives of f are called the Hessian (matrix)
+
+```
+H(x) = grad^2 f(x) =
+
+| d^2f(x)/dx1^2 ··· d^2f(x)/dx1dxn |
+| .                                |
+| .                                |
+| .                                |
+| d^2f(x)/dxndx1 ··· d^2f(x)/dxn^2 |
+```
+
+Since the order of derivatives can be exchanged, the Hessian H(x) is symmetric
+
+    H(x) = (H(x))^T
+
+### Hessian Matrix in R
+
+optimHess(x, f, ...) approximates the Hessian matrix of f:
+
+```{r}
+f <- function(x) (x[1]^3*x[2]^2 - x[2]^2 + x[1])
+
+optimHess(c(3, 2), f, control = (ndeps = 0.0001))
+```
+
+Above example: forward differences to approximate the Hessian Matrix of f(x1, x2) at a given point (x1, x2) = (3, 2) with a given step size h = 0.0001
+
+## 4. Taylor Approximation
+
+### Taylor Series
+
+Taylor series approximates f around a point x0 as a power series
+
+    f(x) = f(x0) + [f'(x0)/1!](x - x0) + [f''(x0)/2!](x - x0)^2 + [f'''(x0)/3!](x - x0)^3 + ...
+    = sum([f^(n)(x0)/n!](x - x0)^n, n = 0:infinity)
+
+- f must be infinitely differentiable
+
+- If x0 = 0, the series is also called Maclaurin series
+
+- To obtain an approximation of f, cut off after order n
+
+### Taylor Approximation
+
+Approximation of order n (blue) around x0 = 0 for f(x) = sin(x) (in gray)
+
+Approximation of order n (blue) around x0 = 0 for f(x) = e^x (in gray)
+
+Approximation of order n (blue) around x0 = 0 for f(x) = log(x + 1) (in gray)
+
+### Questions
+
+What is the Taylor series for f(x) = 1/(1 - x) with x0 = 0?
+
+- f(x) = 1/x + 1 + x^2 + x^3  + ...
+
+- f(x) = 1 + x + x^2 + x^3 + ...
+
+- f(x) = x + x^2 + x^3 + ...
+
+What is the Taylor series for f(x) = e^x with x0 = 0?
+
+- f(x) = x/1! + x^2/2! + x^3/3! + ...
+
+- f(x) = 1 + x/1 + x^2/2 + x^3/3 + ...
+
+- f(x) = 1 + x/1! + x^2/2! + x^3/3! + ...
+
+### Taylor Approximation with R
+
+Load library pracma:
+
+```{r, eval=FALSE}
+library(pracma)
+```
+
+Calculate approximation up to degree 4 with taylor(f, x0, n):
+
+```{r}
+f <- function(x) cos(x)
+
+taylor.poly <- taylor(f, x0 = 0, n = 4)
+taylor.poly
+```
+
+Evaluate Taylor approximation p at x with polyval(p, x):
+
+```{r}
+polyval(taylor.poly, 0.1) # x = 0.1
+
+cos(0.1) # for comparison
+
+polyval(taylor.poly, 0.5) - cos(0.5)
+```
+
+Visualizing Taylor approximation
+
+```{r}
+x <- seq(-7.0, 7.0, by = 0.01)
+y.f <- f(x)
+y.taylor <- polyval(taylor.poly, x)
+
+plot(x, y.f, type = "l", col = "gray", lwd = 2, ylim = c(-1, +1))
+lines(x, y.taylor, col = "darkblue")
+grid()
+```
+
+## 5. Optimality Conditions
+
+### Extreme Value Theorem
+
+Theorem
+
+- Given: real-valued function f
+
+- f continuous in the closed and bounded interval [xL, xU]
+
+- Then f must attain a maximum and minimum at least once
+
+- That is, there exists xmax, xmin in [xL, xU] such that
+
+    f(xmax) >= f(x) >= f(xmin) for all x in [xL , xU]
+
+### Optimum
+
+Definitions
+
+- x\* is a local minimum if x\* in D and if there is a neighborhood N(x\*) such that
+
+    f(x\*) <= f(x) for all x in N(x\*) subset D
+
+- x\* is a strict local minimum if x\* in D and if there is a neighborhood N(x\*) such that
+
+    f(x\*) < f(x) for all x in N(x\*) subset D
+
+- x\* is a global minimum if x\* in D and
+
+    f(x\*) <= f(x) for all x in D
+
+What conditions need to be fulfilled for a minimum?
+
+### Optimality Condition
+
+Conditions for a minimum x*
+
+- 1st order condition: f'(x*) = 0 -> necessary
+
+- 2nd order condition: f''(x*) > 0 -> sufficient
+
+Interpretation through Taylor series
+
+    f(x + h) = f(x) + f'(x)h + O (h^2)
+
+Then
+
+    f(x + h) - f(x) >= 0
+    f(x - h) - f(x) >= 0
+    => f'(x) = 0
+    
+    f(x + h) - f(x) = (1/2)f''(x)h^2 + O(h^3) > 0
+    f(x - h) - f(x) = (1/2)f''(x)h^2 + O(h^3) > 0
+    => f''(x) > 0
+
+Theorem (sufficient optimality condition)
+
+Let f be twice continuously differentiable and let x* in R^n, if
+
+1. First order condition
+
+    grad f(x*) = [0, ..., 0]^T
+
+2. Second order condition
+
+    grad^2 f(x*) is positive definite
+
+then x* is a strict local minimizer
+
+The previous theory does not cover all cases
+
+- Imagine f(x) = |x|
+
+- f(x) has a global minimum at x* = 0
+
+- Since f is not differentiable, the optimality conditions do not apply
+
+### Stationarity
+
+Definition
+
+- Let f be continuously differentiable
+
+- A point x* in R^n is stationary if
+
+    grad f(x*) = 0
+
+- x* is called a saddle point if it is neither a local minimum or maximum
+
+Examples
+
+- f(x) = -x^2 has only one stationary x\* = 0, since grad f(x\*) = -2x\* = 0
+
+- f(x) = x^3 has a saddle point at x\* = 0
+
+- f(x1, x2) = x1^2 - x2^2 has a saddle point x\* = [0, 0]^T
+
+### Stationary Points
+
+Nature of x* Definiteness of H      x^T H x lambdai Illustration
+------------ -----------------      ------- ------- ------------
+Minimum      positive definite      > 0     > 0
+Valley       positive semi-definite >= 0    >= 0
+Saddle point indefinite             != 0    != 0
+Ridge        negative semi-definite <= 0    <= 0
+Maximum      negative definite      < 0     < 0
+
+### Convexity
+
+### Definitions
+
+A domain D subset R^n is convex if
+
+    For each x1, x2 in D for each a in [0, 1] a x1 + (1 - a )x2 in D
+
+A function f: D -> R is convex if
+
+    For each x1, x2 in D for earch a in [0, 1] f(a x1 + (1 - a )x2) <= a x1 + (1 - a)x2
+
+### Global Optimum
+
+Convexity gives information about the curvature, thus stationary points.
+
+Constraints of an optimization define the feasible set
+
+    D = {x in D || g(x) = 0, h(x) = 0}
+
+which can be either convex or concave
+
+Global minima are usually difficult to find numerically, except for cases of convex optimization.
+
+Definition: An optimization problem is convex if both the objective function f and its feasible set are convex.
+
+Theorem: The solution of a convex optimization is also its global solution.
+
+## 6. Wrap-Up
+
+### Summary: Linear Algebra
+
+Dot product: a·b = a^Tb
+
+Norm: ||x||
+
+Transpose: A^T = [aji ]ij
+
+Identity matrix: In = diag(1, ..., 1) in Rn×n
+
+Inverse: A^-1 in Rn×n such that AA^-1 = I
+
+Pseudoinverse: A^+ in Rm×n such that AA^+ = I
+
+Determinant: det A
+
+Eigenvalue, Eigenvector: Av = lambda v for v != 0
+
+Positive definite: x^T Ax > 0 for x != 0
+
+### Summary: Numerical Analysis
+
+Partial derivative: df(x)/dxi
+
+Finite differences: Numerical approximations to derivatives
+
+Gradient grad f(x)
+
+Hessian H(x) = grad^2 f(x)
+
+Taylor series f(x) = sum([f^(n)(x0)/n!]*(x - x0)^n, n = 0:infinity)
+
+### Summary: Optimality Conditions
+
+- Local minimum x\* if f(x\*) <= f (x) for all x in N(x\*) subset D
+
+- Global minimum if f(x\*) <= f(x) for all x in D
+
+- Sufficient conditions for a strict local optimizer
+
+1. grad f(x\*) = 0 (stationarity)
+
+2. grad^2 f(x\*) is positive definite
+
+- Convex optimization has a convex objective and a convex feasible set
+
+- The minimum in convex optimization is always a global minimum
+
+### Summary: R Commands
+
+digitsBase(...): Convert number from base 10 to another base
+
+strtoi(...): Convert a number from any base to base 10
+
+%*%: Dot product, matrix multiplication
+
+drop(A): Deletes dimensions in A with only one value
+
+t(A): Transpose a matrix A
+
+diag(n): Identity matrix of size n × n
+
+solve(A), ginv(A): Inverse or pseudoinverse of a matrix A
+
+det(A): Determinant of A if existent
+
+eigen(A): Eigenvalues and eigenvectors of a matrix
+
+is.positive.definite(A): Tests if matrix A is positive definite
+
+D(f, x): Derivative of a function f regarding x
+
+eval(f, ...): Evaluates an expression f at a speci?c point
+
+optimHess(...): Approximate to Hessian matrix
+
+taylor(...), polyval(...): Taylor approximation

@@ -1,0 +1,582 @@
+---
+title: "FLAM"
+author: "Robert A. Stevens"
+date: "May 19, 2017"
+output: html_document
+---
+
+```{r, comment=NA}
+library(flam)
+```
+
+https://cran.r-project.org/web/packages/flam/flam.pdf
+
+Package 'flam'
+
+November 9, 2016
+
+
+R topics documented:
+
+- flam-package 
+
+- flam 
+
+- flamCV 
+
+- flamDOF 
+
+- plot.flam 
+
+- plot.flamCV 
+
+- predict.flam 
+
+- sim.data 
+
+- summary.flam 
+
+- summary.flamCV 
+
+## flam-package 
+
+Fit the Fused Lasso Additive Model
+
+### Examples
+
+General example illustrating all functions
+
+See specific function help pages for details of using each function
+
+Generate data
+
+```{r, comment=NA}
+set.seed(1)
+data <- sim.data(n = 50, scenario = 1, zerof = 10, noise = 1)
+```
+
+Fit model for a range of tuning parameters, lambda and alpha
+
+Lambda sequence is chosen automatically if not specified
+
+```{r, comment=NA}
+flam.out <- flam(x = data$x, y = data$y, alpha.seq = c(0.8, 0.9, 1))
+```
+
+Or fit model and select lambda using 2-fold cross-validation
+
+Note: use larger 'n.fold' (e.g., 10) in practice
+
+```{r, comment=NA}
+flamCV.out <- flamCV(x = data$x, y = data$y, alpha = 1, n.fold = 2)
+```
+
+Summarize all of the fits (in particular, the percent sparsity achieved)
+
+Note: percent sparsity is the percentage of features estimated to have no relationship with outcome
+
+```{r, comment=NA}
+summary(flam.out)
+```
+
+The percent sparsity over the range of tuning parameters can also be displayed in a plot
+
+```{r, comment=NA}
+plot(summary(flam.out))
+```
+
+Or just summarize a single fit
+
+We'll examine the fit with an index of 25. That is, lambda and alpha of
+
+```{r, comment=NA}
+flam.out$all.lambda[25]
+flam.out$all.alpha[25]
+summary(flam.out, index = 25)
+```
+
+Lastly, we can summarize the fit chosen using cross-validation
+
+```{r, comment=NA}
+summary(flamCV.out$flam.out, index = flamCV.out$index.cv)
+```
+
+The lambda chosen by cross-validation is also available using
+
+```{r, comment=NA}
+flamCV.out$lambda.cv
+```
+
+Plot the estimated relationships between predictors and outcome
+
+Do this for a specific fit
+
+```{r, comment=NA}
+plot(flam.out, index = 25)
+```
+
+Or for the fit chosen using cross-validation
+
+```{r, comment=NA}
+plot(flamCV.out$flam.out, index = flamCV.out$index.cv)
+```
+
+By default, up to 10 non-sparse features with the largest L2 norms will be plotted, see '?plot.flam' for other optional function arguments
+
+This data is simulated, so with a little more work, we can compare the true generating functions to the estimated function fits
+
+We do this for the truly non-zero functions (i.e., the first four predictors)
+
+Generate data from same model but larger n, just used to plot true functions
+
+
+```{r, comment=NA}
+temp.data <- sim.data(n = 500, scenario = 1, zerof = 10, noise = 1)
+col.vec <- c("dodgerblue1","orange","seagreen1","hotpink")
+theta.hat <- flamCV.out$flam.out$theta.hat.list[[flamCV.out$index.cv]]
+par(mfrow = c(2, 2))
+for (i in 1:4) {
+  rgb.num <- col2rgb(col.vec[i])
+  col <- rgb(rgb.num[1], rgb.num[2], rgb.num[3], 100, max = 256)
+  plot(1, type="n", xlim = c(-2.5, 2.5), ylim = c(-2, 2), xlab = paste("x", i, sep = ""),
+       ylab = paste("f", i, "(x", i, ")", sep = ""), main = "")
+  points(sort(temp.data$x[ , i]), temp.data$theta[order(temp.data$x[ , i]), i],type = "l", lwd = 3)
+  points(sort(data$x[ , i]), theta.hat[order(data$x[ , i]), i], col = col, type = "l", lwd = 3)
+}
+```
+
+We can make predictions for a covariate matrix with new observations
+
+Choose the alpha and lambda of interest
+
+```{r, comment=NA}
+alpha <- flamCV.out$alpha; lambda <- flamCV.out$lambda.cv
+```
+
+New.x with 20 observations and the same number of features as flam.out$x
+
+```{r, comment=NA}
+new.data <- sim.data(n = 20, scenario = 1, zerof = 10, noise = 1)
+new.x <- new.data$x
+```
+
+These will give the same predictions:
+
+```{r, comment=NA}
+yhat1 <- predict(flam.out           , new.x = new.x, lambda = lambda, alpha = alpha)
+yhat2 <- predict(flamCV.out$flam.out, new.x = new.x, lambda = lambda, alpha = alpha)
+```
+
+We can summarize the cross-validation function call
+
+```{r, comment=NA}
+summary(flamCV.out)
+```
+
+And also plot the cross-validation error
+
+```{r, comment=NA}
+plot(flamCV.out)
+```
+
+Or calculate degrees of freedom for the model chosen using cross-validation
+
+```{r, comment=NA}
+flamDOF(object = flamCV.out$flam.out, index = flamCV.out$index.cv)
+```
+
+Or for any fit of a 'flam' object
+
+```{r, comment=NA}
+flamDOF(object = flam.out, index = 25)
+```
+
+## flam 
+
+Fit the Fused Lasso Additive Model for a Sequence of Tuning Parameters
+
+### Examples
+
+Generate data
+
+```{r, comment=NA}
+set.seed(1)
+data <- sim.data(n = 50, scenario = 1, zerof = 10, noise = 1)
+```
+
+Fit model for a range of lambda chosen by default and alpha's of 0.75 and 1
+
+```{r, comment=NA}
+flam.out <- flam(x = data$x, y = data$y, alpha.seq = c(0.75, 1))
+```
+
+Or specify desired lambda sequence (often equally spaced on log scale)
+
+Should be a decreasing sequence of several values for computational speed
+
+```{r, comment=NA}
+user.lambda.seq <- exp(seq(log(50), log(1), len=40))
+flam.out2 <- flam(x = data$x, y = data$y, lambda.seq = user.lambda.seq)
+```
+
+Alternatively, generate data for logistic FLAM model
+
+```{r, comment=NA}
+data2 <- sim.data(n = 50, scenario = 1, zerof = 10, family = "binomial")
+```
+
+Fit the FLAM model using logistic loss
+
+```{r, comment=NA}
+flam.logistic.out <- flam(x = data2$x, y = data2$y, family = "binomial")
+```
+
+'flam' returns an object of the class 'flam'
+
+See ?'flam-package' for an example using S3 methods for 'flam' objects
+
+## flamCV 
+
+Fit the Fused Lasso Additive Model and Do Tuning Parameter Selection
+using K-Fold Cross-Validation
+
+### Examples
+
+Generate data
+
+```{r, comment=NA}
+set.seed(1)
+data <- sim.data(n = 50, scenario = 1, zerof = 10, noise = 1)
+```
+
+Fit model for a range of lambda chosen by default
+
+Pick lambda using 2-fold cross-validation
+
+Note: use larger 'n.fold' (e.g., 10) in practice
+
+```{r, comment=NA}
+flamCV.out <- flamCV(x = data$x, y = data$y, alpha = 0.75, n.fold = 2)
+```
+
+Note that cross-validation is only done to choose lambda for specified alpha to cross-validate over alpha also, call 'flamCV' for several alpha and set seed
+
+Note: use larger 'n.fold' (e.g., 10) in practice
+
+```{r, comment=NA}
+flamCV.out1 <- flamCV(x = data$x, y = data$y, alpha = 0.65, seed = 100, within1SE = FALSE, n.fold = 2)
+flamCV.out2 <- flamCV(x = data$x, y = data$y, alpha = 0.75, seed = 100, within1SE = FALSE, n.fold = 2)
+flamCV.out3 <- flamCV(x = data$x, y = data$y, alpha = 0.85, seed = 100, within1SE = FALSE, n.fold = 2)
+```
+
+This ensures that the folds used are the same
+
+```{r, comment=NA}
+flamCV.out1$fold; flamCV.out2$fold; flamCV.out3$fold
+```
+
+Compare the CV error for the optimum lambda of each alpha to choose alpha
+
+```{r, comment=NA}
+CVerrors <- c(flamCV.out1$mean.cv.error[flamCV.out1$index.cv],
+              flamCV.out2$mean.cv.error[flamCV.out2$index.cv],
+              flamCV.out3$mean.cv.error[flamCV.out3$index.cv])
+best.alpha <- c(flamCV.out1$alpha, 
+                flamCV.out2$alpha,
+                flamCV.out3$alpha)[which(CVerrors==min(CVerrors))]
+```
+
+Also can generate data for logistic FLAM model
+
+```{r, comment=NA}
+data2 <- sim.data(n = 50, scenario = 1, zerof = 10, family = "binomial")
+```
+
+Fit the FLAM model with cross-validation using logistic loss
+
+Note: use larger 'n.fold' (e.g., 10) in practice
+
+```{r, comment=NA}
+flamCV.logistic.out <- flamCV(x = data2$x, y = data2$y, family = "binomial", n.fold = 2)
+```
+
+'flamCV' returns an object of the class 'flamCV' that includes an object of class 'flam' (flam.out); see ?'flam-package' for an example using S3 methods for the classes of 'flam' and 'flamCV'
+
+## flamDOF 
+
+Calculate Degrees of Freedom for Fused Lasso Additive Model
+
+### Examples
+
+Generate data
+
+Note: use larger 'n' for more reasonable results
+
+```{r, comment=NA}
+set.seed(1)
+data <- sim.data(n = 20, scenario = 1, zerof = 10, noise = 1)
+```
+
+Fit model for a range of tuning parameters
+
+```{r, comment=NA}
+flam.out <- flam(x = data$x, y = data$y)
+```
+
+Or fit model and select tuning parameters using 2-fold cross-validation
+
+Note: use larger 'n.fold' (e.g., 10) in practice
+
+```{r, comment=NA}
+flamCV.out <- flamCV(x = data$x, y = data$y, n.fold = 2)
+```
+
+Calculate degrees of freedom for the model chosen using cross-validation
+
+```{r, comment=NA}
+flamDOF(object = flamCV.out$flam.out, index = flamCV.out$index.cv)
+```
+
+Or for any fit from a 'flam' object
+
+```{r, comment=NA}
+flamDOF(object = flam.out, index = 25)
+flamDOF(object = flamCV.out$flam.out, index = 25)
+```
+
+Which corresponds to lambda and alpha of
+
+```{r, comment=NA}
+flam.out$all.lambda[25]; flam.out$all.alpha[25]
+```
+
+## plot.flam 
+
+Plots Function Estimates for Fit of Class "flam"
+
+### Examples
+
+Generate data
+
+```{r, comment=NA}
+set.seed(1)
+data <- sim.data(n = 50, scenario = 1, zerof = 10, noise = 1)
+```
+
+Fit model for a range of tuning parameters
+
+```{r, comment=NA}
+flam.out <- flam(x = data$x, y = data$y, alpha.seq = c(0.8, 0.9, 1))
+```
+
+We plot the predictor fits for a specific index, e.g. 25
+
+That is, lambda and alpha of
+
+```{r, comment=NA}
+flam.out$all.lambda[25]
+flam.out$all.alpha[25]
+plot(flam.out, index = 25)
+```
+
+The fit only has 5 non-sparse features
+
+By default, up to 10 non-sparse features with the largest L2 norms are plotted, but we can plot a different number of features if desired
+
+```{r, comment=NA}
+plot(flam.out, index = 40, n.plot = 12)
+```
+
+Or we can plot specific predictors of interest
+
+```{r, comment=NA}
+plot(flam.out, index = 40, predictor.indicators = c(1:4, 6, 8, 11, 12))
+```
+
+## plot.flamCV 
+
+Plots Cross-Validation Curve for Object of Class "flamCV"
+
+### Examples
+
+Generate data
+
+```{r, comment=NA}
+set.seed(1)
+data <- sim.data(n = 50, scenario = 1, zerof = 0, noise = 1)
+```
+
+Fit model and select tuning parameters using 2-fold cross-validation
+
+Note: use larger 'n.fold' (e.g., 10) in practice
+
+```{r, comment=NA}
+flamCV.out <- flamCV(x = data$x, y = data$y, within1SE = TRUE, n.fold = 2)
+```
+
+Lambdas chosen is
+
+```{r, comment=NA}
+flamCV.out$lambda.cv
+```
+
+We can now plot the cross-validation error curve with standard errors
+
+Vertical dotted line at lambda chosen by cross-validation
+
+```{r, comment=NA}
+plot(flamCV.out)
+```
+
+Or without standard errors
+
+```{r, comment=NA}
+plot(flamCV.out, showSE = FALSE)
+```
+
+Can choose lambda to be value with minimum CV error instead of lambda with CV error within 1 standard error of the minimum
+
+```{r, comment=NA}
+flamCV.out2 <- flamCV(x = data$x, y = data$y, within1SE = FALSE, n.fold = 2)
+```
+
+Contrast to chosen lambda for minimum cross-validation error
+
+It's a less-regularized model (i.e., lambda is smaller)
+
+```{r, comment=NA}
+plot(flamCV.out2)
+```
+
+
+## predict.flam 
+
+Predicts Observations for a New Covariate Matrix and Fit from flam
+
+### Examples
+
+```{r, comment=NA}
+
+```
+#generate data
+set.seed(1)
+data <- sim.data(n = 100, scenario = 1, zerof = 0, noise = 1)
+
+#fit model for a range of tuning parameters
+flam.out <- flam(x = data$x, y = data$y)
+
+#we can make predictions for a covariate matrix with new observations
+#choose desired alpha and lambda
+alpha <- flam.out$all.alpha[15]; lambda <- flam.out$all.lambda[15]
+#new.x with 20 observations and the same number of features as flam.out$x
+new.data <- sim.data(n = 20, scenario = 1, zerof = 0, noise = 1)
+new.x <- new.data$x
+#make predictions
+y.hat <- predict(flam.out, new.x = new.x, lambda = lambda, alpha = alpha)
+#which can be compared to the true y
+plot(new.data$y, y.hat, xlab="y", ylab=expression(hat(y)))
+abline(0,1,lty=2)
+
+#can also make predictions for any alpha and lambda:
+predict(flam.out, new.x = new.x, lambda = 2, alpha = 0.9)
+
+## sim.data 
+
+Simulate Data from a Variety of Functional Scenarios
+
+### Examples
+
+```{r, comment=NA}
+
+```
+#generate data to fit FLAM model with squared-error loss
+set.seed(1)
+data <- sim.data(n = 50, scenario = 1, zerof = 10, noise = 1)
+flam.out <- flam(x = data$x, y = data$y, family = "gaussian")
+
+#alternatively, generate data for logistic FLAM model
+#note: 'noise' argument no longer needed
+data2 <- sim.data(n = 50, scenario = 1, zerof = 0, family = "binomial")
+flam.logistic.out <- flam(x = data2$x, y = data2$y, family = "binomial")
+
+#vary generating functions
+#choose large n because we want to plot generating functions
+data1 <- sim.data(n = 500, scenario = 1, zerof = 0)
+data2 <- sim.data(n = 500, scenario = 2, zerof = 0)
+data3 <- sim.data(n = 500, scenario = 3, zerof = 0)
+data4 <- sim.data(n = 500, scenario = 4, zerof = 0)
+#and plot to see functional forms
+par(mfrow=c(2,2))
+col.vec = c("dodgerblue1","orange","seagreen1","hotpink")
+for (i in 1:4) {
+if (i==1) data = data1 else if (i==2) data = data2
+else if (i==3) data = data3 else data = data4
+plot(1,type="n",xlim=c(-2.5,2.5),ylim=c(-3,3),xlab=expression(x[j]),
+ylab=expression(f[j](x[j])),main=paste("Scenario ",i,sep=""))
+sapply(1:4, function(j) points(sort(data$x[,j]),
+data$theta[order(data$x[,j]),j],col=col.vec[j],type="l",lwd=3))
+}
+
+#include large number of predictors that have no relationship to outcome
+data <- sim.data(n = 50, scenario = 1, zerof = 100, noise = 1)
+
+## summary.flam 
+
+Summarizes a Call to flam
+
+### Examples
+
+```{r, comment=NA}
+
+```
+#generate data
+set.seed(1)
+data <- sim.data(n = 50, scenario = 1, zerof = 10, noise = 1)
+#fit model for a range of tuning parameters
+flam.out <- flam(x = data$x, y = data$y, alpha.seq = c(0.8, 0.9, 1))
+
+#summarize all of the fits (in particular, the percent sparsity achieved)
+#note: percent sparsity is the percentage of features estimated to have
+#no relationship with outcome
+summary(flam.out)
+#the percent sparsity over the range of tuning parameters can also
+#be displayed in a plot
+plot(summary(flam.out))
+
+#we can also summarize the fit with a specific index, e.g. 25
+#that is, lambda and alpha of
+flam.out$all.lambda[25]; flam.out$all.alpha[25]
+summary(flam.out, index = 25)
+
+## summary.flamCV 
+
+Summarizes a Call to flamCV
+
+### Examples
+
+Generate data
+
+```{r, comment=NA}
+set.seed(1)
+data <- sim.data(n = 50, scenario = 1, zerof = 0, noise = 1)
+```
+
+Fit model and select tuning parameters using 2-fold cross-validation
+
+Note: use larger 'n.fold' (e.g., 10) in practice
+
+```{r, comment=NA}
+flamCV.out <- flamCV(x = data$x, y = data$y, n.fold = 2)
+```
+
+We can summarize the cross-validation function call
+
+```{r, comment=NA}
+summary(flamCV.out)
+```
+
+Lambda chosen by cross-validation is also available from
+
+```{r, comment=NA}
+flamCV.out$lambda.cv
+```

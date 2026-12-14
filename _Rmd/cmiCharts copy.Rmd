@@ -1,0 +1,76 @@
+---
+title: "The Challenge of Managing Innovation Charts"
+author: "Robert A. Stevens"
+date: "Wednesday, August 19, 2015"
+output: word_document
+---
+
+
+```{r, echo=FALSE}
+library(ggplot2)
+cmiData <- read.csv("software-process-data-andy.csv", header = TRUE, as.is = TRUE)
+qplot(EngGroup, Content, data = cmiData, geom = "point") +
+  stat_smooth(method = "lm", fullrange = TRUE) +
+  labs(x = "Engineering Department", y = "Complexity") + 
+  ylim(c(0, 10))
+```
+
+Figure 5. Comparison of project complexity (mathematical complexity and number of lines of code) between various engineering departments. Each engineering department has its own culture related to product development although all are under the same product delivery process.  A score of less than 4 indicates the software could be developed as a component versus a system solution.
+
+```{r, echo=FALSE}
+qplot(EngGroup, Resources, data = cmiData, geom = "point") +
+  stat_smooth(method = "lm") +
+  labs(x = "Engineering Department", y = "Resources") + 
+  ylim(c(0, 10))
+```
+
+Figure 6. Comparison of project resources (number of staff and length of development) between various engineering departments. Each engineering department has its own business metrics related to product development although all are under the same product delivery process.
+
+```{r, echo=FALSE}
+qplot(EngGroup, NonConf, data = cmiData, geom = "point") +
+  stat_smooth(method = "lm") +
+  labs(x = "Engineering Department", y = "Non-Conformance Metric") + 
+  ylim(c(0, 10))
+```
+
+Figure 7. Comparison of project non-conformance (deviating from the defined process step) between the engineering departments. A score of greater than 0 indicates the software was developed with a tailored version of the process
+
+```{r, echo=FALSE}
+qplot(EngGroup, Quality3, data = cmiData, geom = "point") +
+  stat_smooth(method = "lm") +
+  labs(x = "Engineering Department", y = "Quality") + 
+  ylim(c(0, 10))
+```
+
+Figure 8. Comparison of project quality between the engineering departments. A score of less than 10 indicates the software had a bug after it was delivered.
+
+```{r, echo=FALSE}
+qplot(NonConf, Content, data = cmiData, geom = "point") +
+  stat_smooth(method = "lm") +
+  labs(x = "Non-Conformance Metric", y = "Complexity") + 
+  ylim(c(0, 10)) +
+  xlim(c(0, 7))
+```
+
+Figure 9:  Project Complexity as compared to the Non-conformance of the Process used to create that software module.  For more complex projects there is a tendency to reduce the rigor to adhere to the process in order to meet the scheduled delivery.
+
+```{r, echo=FALSE}
+qplot(NonConf, Resources, data = cmiData, geom = "point") +
+  stat_smooth(method = "lm") +
+  labs(x = "Non-Conformance Metric", y = "Resources") + 
+  ylim(c(0, 10)) +
+  xlim(c(0, 7))
+```
+
+Figure 10:  Project Resources as compared to the Non-conformance of the Process used to create that software module.  As projects become larger in staff and/or scheduled time there is tendency to reduce the rigor in order to meet the scheduled delivery.
+
+```{r, echo=FALSE}
+qplot(NonConf, Quality3, data = cmiData, geom = "point") +
+  stat_smooth(method = "lm") +
+  labs(x = "Non-Conformance Metric", y = "Quality") + 
+  ylim(c(0, 10)) +
+  xlim(c(0, 7))
+```
+
+Figure 11:  The Quality Metric as compared to the Non-conformance of the process used to create that software module.  This is no noticeable difference in the number of defects in the software after it was delivered based on the Agility of the process that was used.
+

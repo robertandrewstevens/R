@@ -1,0 +1,731 @@
+useR 2016 Conference
+
+Contents
+
+Part I: Poster
+
+High-performance R with FastR
+Adam Welc
+
+DiLeMMa - Distributed Learning with Markov Chain Monte Carlo Algorithms with the ROAR Package
+Ali Mehdi Zaidi
+
+Analyzing and visualizing spatially and temporally variable floodplain inundation
+Alison A. Whipple & Joshua H. Viers
+
+Visualization of health and population indicators within urban
+African populations using R
+Amos Mbugua Thairu, Martin Mutua, Marylene Wamukoya, Patricia
+Elungata, Thaddeus Egondi, Zacharie Dimbuene & Donatien Beguy
+
+Educational Disparities, Biomedical Efficacy and Science Knowledge
+Gaps: can the Internet help us reduce these inequalities?
+Andreea Loredana Moldovan & Nick Allum
+
+Statistics and R for Analysis of Elimination Tournaments
+Ariel Shin & Norm Matloff
+
+Community detection in multiplex networks : An application to the C.
+elegans neural network
+Brenda Betancourt & Rebecca Steorts
+
+A Large Scale Regression Model Incorporating Networks using Aster
+and R
+Yun Wang & Brian Kreeger
+
+Profile Analysis of Multivariate Data Using the profileR Package
+Christopher David Desjardins & Okan Bulut
+
+Urban Mobility Modeling using R and Big Data from Mobile Phones
+Daniel Emaasit
+
+Web-based automated personalized homework withWebWork and R
+Davor Cubranic & Bruce Dunham
+
+Integrating R & Tableau
+Douglas Friedman, Jody Schechter & Bryan Baker
+
+hurdlr: An R package for zero-inflated and over-dispersed count data 39
+Earvin Balderama & Taylor Trippe
+
+All-inclusive but Practical Multivariate Stochastic Forecasting for
+Electric Utility Portfolio 40
+Eina Ooka
+
+Statistical assessment of the similarity of amino-acid sequences 41
+Elena Rantou
+
+Monitoring nonlinear profiles with R: an application to Quality Control 42
+Emilio L. Cano, Javier M. Moguerza & Mariano Prieto Corcoba
+
+Applied Biclustering Using the BiclustGUI R Package 43
+Ewoud De Troyer & Ziv Shkedy
+
+RCAP Designer: An RCloud Package to create Analytical Dashboards 44
+Ganesh K Subramaniam
+
+The markovchain R package 46
+Giorgio Alfredo Spedicato
+
+Logistic modelling of increased antibacterial resistance with sales 47
+Hannes Gislason, Marita Debess Magnussen, Shahin Gaini & Karl G.
+Kristinsson
+
+Writing a dplyr backend to support out-of-memory data for Microsoft
+R Server 48
+Hong Ooi
+
+shinyGEO: a web application for analyzing Gene Expression Omnibus
+(GEO) datasets using shiny 49
+Jasmine Dumas, Michael Gargano & Garrett M. Dancik
+
+Presidential Rankings: Visualization and Comparisons 50
+Jefferson Davis
+
+Data Quality Profiling - The First Step with New Data 51
+Jim Porzak
+
+Teaching statistics to medical students with R and OpenCPU 52
+Jörn Pons-Kühnemann & Anita Windhorst
+
+Developing R Tools for Energy Data Analysis 53
+Kara Downey, Seth Wayland & Kai Zhou
+
+ROSETTAHUB, the next generation data science platform 54
+Karim Chine
+
+Making Shiny Seaworthy: A weighted smoothing model for validating
+oceanographic data at sea. 55
+Kevin W. Byron & Mathew L. Nelson
+
+mvarVis: An R package for Visualization of Multivariate Analysis
+Results 56
+Kris Sankaran & Lan Huong Nguyen
+
+Time Flies - Use R to Analyze the Changing Airline Industry 57
+Longyi Bi
+
+MethylMix 2.0: a bivariate Gaussian mixture model for identifying
+methylation driven genes 58
+Marcos Prunello, Olivier Gevaert
+
+Data Analysis Pipeline for the Molecular Diagnosis of Brain Tumors 59
+Martin Sill, Volker Hovestadt, Daniel Schrimpf, David Jones, David Capper,
+Stefan Pfister & Andreas von Deimling
+
+Giving a boost to renewable energy development: predicting reef fish
+community distributions in the Main Hawaiian Islands using boosted
+regression trees 60
+Matthew Poti, Kostantinos Stamoulis, Jade Delevaux, Mary Donovan, Alan
+Friedlander, Matthew Kendall, Bryan Costa & Arliss Winship
+
+Approaches to R education in Canadian universities 61
+Michael A. Carson & Nathan Basiliko
+
+Energy prediction and load shaping for buildings 62
+Michael Anthony Wise
+
+Encounters of the Chinook kind: visualizing fish movement with R 63
+Myfanwy E. Johnston
+
+Bridging the Data Visualization to Digital Humanities gap:
+Introducing the Interactive Text Mining Suite 64
+Olga Scrivner & Jefferson Davis
+
+Multiple-Output Quantile Regression in R 65
+Pavel Bocek & Miroslav Šiman
+
+ALZCan: Predicting Future Onset of Alzheimer’s Using Gender,
+Genetics, Cognitive Tests, CSF Biomarkers, and Resting State fMRI
+Brain Imaging. 66
+Pravin Ravishanker
+
+Social Vulnerability to Climate Change: Automation and Validation of
+Indices 67
+Ram Barankin, Robert E. Bowen & Paul Kirshen
+
+The Use of Ensemble Learning Methods in Open Source Data
+Challenges 68
+Rebecca Z. Krouse & Agustin Calatroni
+
+R Microplots in Tables with the latex() Function 69
+Richard M Heiberger
+
+Helping Non-programmers Use R 70
+Robert Anthony Muenchen
+
+Bayesian inference for Internet ratings data using R 71
+Ruby Chiu-Hsing Weng
+
+Using R in the evaluation of psychological tests 72
+Rudolf Debelak, Johanna Egle, Lena Köstering & Christoph P. Kaller
+
+’IMGTStatClonotype’: An R package with integrated web tool for
+pairwise evaluation and visualization of IMGT clonotype diversity
+and expression from IMGT/HighV-QUEST output 73
+Safa Aouinti, Dhafer Malouche, Véronique Giudicelli, Patrice Duroux, Sofia
+Kossida & Marie-Paule Lefranc
+
+Visualizations and Machine Learning in R with Tessera and Shiny 74
+Sarah M. Reehl, Allison M. Thompson & Lisa M. Bramer
+request: A DSL for http requests 75
+Scott Alan Chamberlain
+
+Curde: Analytical curves detection 76
+Simon Gajzler, Simon Gajzler & Lukas Streda
+
+Multi-stage Decision Method To Generate Rules For Student Retention 77
+Soma Datta & Susan Mengel
+
+Rapid development of shiny apps for in-house data mining in
+biological data 78
+Stefan Reuscher
+
+Sequence Analysis with Package TraMineR 79
+Teck Kiang Tan
+
+R Shiny Application for the Evaluation of Surrogacy in Clinical Trials 80
+Theophile Bigirumurame, Ziv Shkedy, Geert Molenberghs, Marc Buyse, Tomasz
+Burzykowski & Wim Van del Elst
+
+Prediction of key parameters in the production of biopharmaceuticals
+using R 81
+Theresa Scharl, Michael Melcher, Gerald Striedner & Friedrich Leisch
+
+Video Tutorials in Introductory Statistics Instruction 82
+Thomas Edward Burk
+
+Using R with Taiwan Government Open Data to create a tool for
+monitor the city’s age-friendliness 83
+Ting-Wei Lin, Wen Tsai Hsu, Zheng Wan Lin, Yu Wen Kao, Po Shang Yang &
+Chi Tse Teng
+
+Reproducible research works_with_R 84
+Toby Dylan Hocking
+
+Imputing Gene Expression to Maximise Platform Compatibility 85
+Weizhuang Zhou, Lichy Han & Russ B. Altman
+
+Partition-Assisted Clustering: Application to High-Dimensional
+Multi-Sample Single-Cell Data Analysis 86
+Ye Li, Dangna Li, Nikolay Samusik, Xiaowei Wang, Garry P. Nolan & Wing H.
+Wong
+
+Predicting protein kinase substrates in R 87
+Ashley Waardenberg, Kasper Engholm-Keller, Phil Robinson, Mark Graham
+Jonathan Arthur
+
+Part II: Lightning Talk
+
+Automated risk calculation in clinical practice and research - the
+riskscorer package 89
+Alexander Meyer, Stefan Vogel, Simon Sündermann, Jörg Kempfert & Volkmar
+Falk
+
+rempreq: An R package for Estimating the Employment Impact of U.S.
+Domestic Industry Production and Imports 90
+Allan Miller
+
+Peirce–theory-of-signs in R 91
+Alon Friedman
+
+Two Cultures: From Stata to R 92
+Annie J Wang
+
+Scaling R for Business Analytics 93
+Arlene Mari Zaima
+
+NetworkRiskMeasures: risk measures for (financial) networks, such
+as DebtRank, Impact Susceptibility, Impact Diffusion and Impact
+Fluidity. 94
+Carlos Leonardo Kulnig Cinelli & Thiago Christiano Silva
+
+The Best Time to Post on Reddit 95
+Daniel David Leybzon
+
+shinyjs: Easily improve UX in your Shiny apps without having to learn
+JavaScript 96
+Dean Attali
+
+Empowering Business Users with Shiny 97
+Derek Damron
+
+Estimating causal dose response functions using the causaldrf R
+package 98
+Douglas Galagate & Joseph L. Schafer
+
+Chunked, dplyr for large text files 99
+Edwin de Jonge
+
+gtfsr: A package to make transit system analysis easy 100
+Elaine Allen McVey
+
+Convenient educational & psychological test reporting with the QME
+package & a Shiny UI 101
+Ethan Christopher Brown, Kory Vue & Andrew Zieffler
+
+Interact with Python from within R 102
+Florian Schwendinger
+
+Event Detection with Social Media Data 103
+Frederick J. Boehm, Robert W. Turner & Bret M. Hanlon
+
+Visualization of Uncertainty for Longitudinal Data 104
+Bénédicte Fontez, Nadine Hilgert, Susan Holmes & Gabrielle Jeanne Weinrott
+
+Optimizing Food Inspections with Analytics 105
+Gene Leynes & Tom Schenk
+
+Let’s meet on satRday! 107
+Gergely Daroczi
+
+Text Mining and Sentiment Extraction in Central Bank Documents 108
+Giuseppe Bruno
+
+Introduce R package: Tree Branches Evaluated Statistically for
+Tightness (TBEST) 109
+Guoli Sun & Alexander Krasnitz
+
+Automated clinical research tracking and assessment using R-Shiny 110
+Hao Zhu, Timothy Tsai, Ilean I. Isaza & Thomas G. Travison
+
+GeoFIS: an R-based open source software for analyzing and zoning
+spatial data 111
+Hazaël Jones, Bruno Tisseyre, Serge Guillaume, Jean-Luc Lablée & Brigitte
+Charnomordic
+
+Weather Alerts Data with R 112
+Ian Cook
+
+Tie-ins between R and Openstreetmap data 113
+Jan-Philipp Kolb
+
+R’s Role in Healthcare Data: Exploration, Visualization and
+Presentation 114
+Jeff Mettel
+
+Hash Tables in R are Slow 115
+Jeffrey Horner
+
+Clustering of Hierarchically-Linked Multivariate Datasets 116
+Terrance D. Savitsky & Jeffrey M. Gonzalez
+
+A Shiny App isWorth 1000**3Words: A Case Study in Displaying
+Three-Dimensional Dose Combination Response Data 117
+Jocelyn Sendecki
+
+Using R for Game Development Analysis 118
+Kenneth Buker
+
+Forecasting Revenue for S&P 500 Companies Using the
+baselineforecast Package 119
+Konstantin Golyaev & Gagan Bansal
+
+FirebrowseR an ’API’ Client for Broads ’Firehose’ Pipeline 120
+Mario Deng & Sven Perner
+
+Bespoke eStyle Statistical Training for Africa: challenges and
+opportunities of developing an online course 121
+Miranda Yolanda Mortlock & Vincent Mellor
+
+Interactive dashboards for visual quality control of air quality data 122
+Nathan Pavlovic
+
+Building a High Availability REST API Engine for R 123
+Nick Elprin
+
+Outlier Detection Methods 124
+Rajiv Shah
+
+Scalable semi-parametric regression with mgcv package and bam
+procedure 125
+Matteo Fasiolo, Yannig Goude, Raphaël Nedellec & Simon Wood
+
+Using R at a rapidly scaling healthcare technology startup 126
+Sandy Griffith & Josh Kraut
+Thinking about Energy Markets with interactivity 127
+Soumya Kalra
+Understanding human behavior for applications in finance and social
+sciences: Insights from content analysis with novel Bayesian learning
+in R 128
+Stefan Feuerriegel, Nicolas Pröllochs & Dirk Neumann
+Performance Above Random Expectation: A more intuitive and
+versatile metric for evaluating probabilistic classifiers 129
+Stephen R Piccolo
+madness: multivariate automatic differentiation in R 130
+Steven Elliot Pav
+Getting R into your bathroom 131
+Torben Tvedebrink, Poul Svante Eriksen & Søren Buhl
+15
+Contents
+MAVIS: Meta Analysis via Shiny 132
+William Kyle Hamilton & Burak Aydin
+Maximum Monte Carlo likelihood estimation of conditional
+auto-regression models 133
+Zhe Sha
+Part III: Oral Presentation
+R markdown: Lifesaver or death trap? 135
+A. Jonathan R. Godfrey & Timothy P. Bilton
+New Paradigms In Shiny App Development: Designer + Data Scientist
+Pairing 136
+Aaron Seth Horowitz
+Capturing and understanding patterns in plant genetic resource data
+to develop climate change adaptive crops using the R platform 137
+A. Bari, Y.P. Chaubey, M.J. Sillanpää, F.L. Stoddard, H. Khazaei, S.
+Dayanandan, A.B. Damania, S.B. Alaoui, H. Ouabbou, A. Jilal, M. Maatougui,
+M. Nachit, R. Chaabane & M. Mackay
+R: The last line of defense against bad debt. 138
+Alberto Martin Zamora
+Meta-Analysis of Epidemiological Dose-Response Studies with the
+dosresmeta R package 139
+Alessio Crippa & Nicola Orsini
+Simulation of Synthetic Complex Data: The R-Package simPop 140
+Alexander Kowarik, Matthias Templ, Bernhard Meindl & Olivier Dupriez
+A spatial policy tool for cycling potential in England 141
+Ali Abbas, Nikolai Berkoff, Alvaro Ullrich, James Woodcock & Robin Lovelace
+Transforming a Museum to be data-driven using R 142
+Alice Daish
+Integrated R labs for high school students 143
+Amelia McNamara, James Molyneux & Terri Johnson
+Introducing Statistics with intRo 144
+Andee Kaplan & Eric Hare
+Rethinking R Documentation: an extension of the lint package 145
+Andrew M Redd
+FiveThirtyEight’s Data JournalismWorkflowWith R 146
+Andrew Williams Flowers
+CVXR: An R Package for Modeling Convex Optimization Problems 147
+Anqi Fu, Steven Diamond, Stephen Boyd & Balasubramanian Narasimhan
+16
+Contents
+R in machine learning competitions 148
+Anthony Goldbloom
+Real-time analysis of the intraday financial volatility: Big data,
+simulations and stochastic volatility using R 149
+Antonio Alberto Santos
+Efficient in-memory non-equi joins using data.table 150
+Arun Srinivasan
+ggduo: Pairs plot for two group data 151
+Barret Schloerke, Di Cook & Ryan Hafen
+DataSHIELD: Taking the analysis to the data 152
+Becca Wilson, Paul Burton, Demetris Avraam, Andrew Turner, Neil Parley,
+Oliver Butters, Tom Bishop, Amadou Gaye, Vincent Ferretti, Yannick Marcon,
+Jonathan Tedds & Simon Price
+RServer: Operationalizing R at Electronic Arts 153
+Ben Weber
+ETL for Medium Data 154
+Ben S Baumer
+How to do one’s taxes with R 155
+Benno Süselbeck
+Group and Sparse Group Partial Least Square Approaches Applied in
+Genomics Context 156
+Benoit Liquet, Pierre Lafaye de Micheaux, Boris Hejblum & Rodolphe Thiebaut
+Connecting R to the OpenML project for Open Machine Learning 157
+Bernd Bischl, Jakob Bossek, Giuseppe Casalicchio, Benjamin Hofner, Pascal
+Kerschke, Dominik Kirchhoff, Michel Lang, Heidi Sebold & Joaquin Vanschoren
+The options and challenges of spatial analysis in R 158
+Bhaskar Vishnu Karambelkar
+Multivoxel Pattern Analysis of fMRI Data 159
+Bradley Russell Buchsbaum
+Simulation and power analysis of generalized linear mixed models 160
+Brandon LeBeau
+Practical tools for exploratory web graphics 161
+Carson Sievert
+How to keep your R code simple while tackling big datasets 162
+Charles Arthur Piercey
+Compiling parts of R using the NIMBLE system for programming
+algorithms 163
+Christopher J. Paciorek, Perry de Valpine & Daniel Turek
+17
+Contents
+Crowd sourced benchmarks 164
+Colin Stevenson Gillespie
+Continuous Integration and Teaching Statistical Computing with R 165
+Colin Witter Rundel
+FlashR: Enable Parallel, Scalable Data Analysis in R 166
+Da Zheng, Joshua Vogelstein, Carey E. Priebe & Randal Burns
+The challenge of combining 176 x #otherpeoplesdata to create the
+Biomass And Allometry Database (BAAD) 167
+Daniel Stein Falster, Richard G FitzJohn, Remko A Duursma & Diego Darneche
+An embedded domain-specific language for ODE-based drug-disease
+modeling and simulation 168
+David A James, Wenping Wang & Melissa Hallow
+broom: Converting statistical models to tidy data frames 169
+David Garrett Robinson
+R at Microsoft 170
+David Mark Smith
+SpatialProbit – for fast and accurate spatial probit estimations. 171
+Davide Martinetti & Ghislain Geniaux
+Adding R, Jupyter and Spark to the toolset for understanding the
+complex computing systems at CERN’s Large Hadron Collider 172
+Dirk Duellmann
+Extending CRAN packages with binaries: x13binary 173
+Dirk Eddelbuettel & Christoph Sax
+Providing Digital Provenance: from Modeling through Production 174
+Nick Elprin & Eduardo Ariño de la Rubia
+Spatial data in R: simple features and future perspectives 175
+Edzer Pebesma & Roger Bivand
+"AF" a new package for estimating the attributable fraction 176
+Elisabeth Eva britt Dahlqwist
+Analysis of big biological sequence datasets using the DECIPHER
+package 177
+Erik Scott Wright
+Revolutionize how you teach and blog: add interactivity 178
+Filip Schouwenaars
+Automating our work away: one consulting firm’s experience with
+KnitR. 179
+Finbarr Timbers
+18
+Contents
+Tools for Robust R Packages 180
+Gábor Csárdi
+viztrackr: Tracking and discovering plots via automatic semantic
+annotations 181
+Gabriel Becker, Sara Moore & Michael Lawrence
+swirl-tbp: a package for interactively learning R programming and
+data science through the addition of "template-based practice"
+problems in swirl 182
+Kyle Marrotte & Garrett M. Dancik
+Shiny Gadgets: Interactive tools for Programming and Data Analysis 183
+Garrett Grolemund
+Network Diffusion of Innovations in R: Introducing netdiffuseR 184
+George Gerald Vega Yon, Stephanie Dyal, Timothy Hayes & Thomas Valente
+edeaR: extracting knowledge from process data 185
+Gert Janssenswillen, Marijke Swennen, Benoît Depaire, Mieke Jans & Koen
+Vanhoof
+Interactive Naïve Bayes using Shiny: Text Retrieval, Classification,
+Quantification 186
+Giorgio Maria Di Nunzio
+Fry: A Fast Interactive Biological Pathway Miner 187
+Goknur Giner & Gordon K. Smyth
+Exploring the R / SQL boundary 188
+Gopi Kumar & Hang Zhang
+rbokeh: A Simple, Flexible, Declarative Framework for Interactive
+Graphics 189
+Paul Hafen Ryan
+United NationsWorld Population Projections with R 190
+Hana Ševcíková, Patrick Gerland & Adrian Raftery
+trackeR: Infrastructure for Running and Cycling Data from
+GPS-Enabled Tracking Devices in R 191
+Hannah Frick & Ioannis Kosmidis
+Efficient tabular data ingestion and manipulation with MonetDBLite 192
+Hannes Mühleisen
+Predicting individual treatment effects 193
+Heidi Seibold, Achim Zeileis & Torsten Hothorn
+Approximate inference in R: a case study with GLMMs and glmmsr 194
+Helen Elizabeth Ogden
+19
+Contents
+Resource-Aware Scheduling Strategies for Parallel Machine Learning
+R Programs though RAMBO 195
+Helena Kotthaus, Jakob Richter, Andreas Lang, Michel Lang & Peter Marwedel
+A Future for R 196
+Henrik Bengtsson
+Using Shiny modules to build more-complex and more-manageable
+apps 197
+Ian John Lyttle
+Distributed Computing using parallel, Distributed R, and SparkR 198
+Edward Ma, Indrajit Roy & Michael Lawrence
+brglm: Reduced-bias inference in generalized linear models 199
+Ioannis Kosmidis
+Notebooks with R Markdown 200
+J.J. Allaire
+The simulator: An Engine for Streamlining Simulations 201
+Jacob Bien
+mlrMBO: A Toolbox for Model-Based Optimization of Expensive
+Black-Box Functions 202
+Jakob Richter
+Covr: Bringing Code Coverage to R 203
+James F Hester
+What can R learn from Julia 204
+Jan Vitek
+A Case Study in Reproducible Model Building: Simulating
+Groundwater Flow in theWood River Valley Aquifer System, Idaho 205
+Jason C. Fisher
+Using Shiny for Formative Assessments 206
+Jason M Bryer
+Importing modern data into R 207
+Javier Luraschi
+Using Spark with Shiny and R Markdown 208
+Jeff David Allen
+jailbreakr: Get out of Excel, free 209
+Jenny Bryan & Rich FitzJohn
+Linking htmlwidgets with crosstalk and mobservable 210
+Joe Cheng
+Dynamic Data in the Statistics Classroom 211
+Johanna Hardin
+20
+Contents
+Big Data Algorithms for Rank-based Estimation 212
+John Kapenga, John Kloke & Joesph W. McKean
+A Lap Around R Tools for Visual Studio 213
+John Lam
+Visualizing Simultaneous Linear Equations, Geometric Vectors, and
+Least-Squares Regression with the matlib Package for R 214
+John David Fox
+Grid Computing in R with Easy Scalability 215
+Jonathan Adams & David Bronke
+flexdashboard: Easy interactive dashboards for R 216
+Jonathan McPherson
+Classifying Murderers in Imbalanced Data Using randomForest 217
+Jorge Alberto Miranda
+Experiences on the Use of R in theWater Sector 218
+David Ibarra & Josep Arnal
+What’s up with the R Consortium? 219
+Joseph B Rickert
+Phylogenetically informed analysis of microbiome data using adaptive
+gPCA in R 220
+Julia Anne Fukuyama
+Rho: High Performance R 221
+Karl Millar
+R/qtl: Just Barely Sustainable 222
+Karl W Broman
+How can I get everyone else in my organisation to love R as much as I
+do? 223
+Kate Ross-Smith
+permuter: An R Package for Randomization Inference 224
+Kellie Nicole Ottoboni, Jarrod Millman & Philip B. Stark
+RcppParallel: A Toolkit for Portable, High-Performance Algorithms 225
+J.J. Allaire, Kevin Ushey, Kevin Ushey, Dirk Eddelbuettel, Romain Francois &
+Gregory Vandenbrouck
+The phangorn package: estimating and comparing phylogenetic trees 226
+Klaus Peter Schliep & Liam Revell
+RosettaHUB-Sheets, a programmable, collaborative web-based
+spreadsheet for R, Python and Spark 227
+Latifa Bouabdillah
+21
+Contents
+Visual Pruner: A Shiny app for cohort selection in observational studies 228
+Lauren R. Samuels & Robert A. Greevy, Jr.
+Applying R in Streaming and Business Intelligence Applications 229
+Lou Bajuk-Yorgan
+Zero-overhead integration of R, JS, Ruby and C/C++ 230
+Lukas Stadler
+Taking R to new heights for scalability and performance 231
+Mark Hornick
+Data validation infrastructure: the validate package 232
+Mark van der Loo & Edwin de Jonge
+Bayesian analysis of generalized linear mixed models with JAGS 233
+Martyn Plummer
+ranger: A fast implementation of random forests for high dimensional
+data 234
+Marvin N. Wright & Andreas Ziegler
+Fast additive quantile regression in R 235
+Matteo Fasiolo, Simon N. Wood, Yannig Goude & Raphael Nedellec
+Wrap your model in an R package! 236
+Michael Rustler & Hauke Sonnenberg
+Teaching R to 200 people in a week 237
+Michael Andrew Levy
+Checkmate: Fast and Versatile Argument Checks 238
+Michel Lang & Bernd Bischl
+Statistics and R in Forensic Genetics 239
+Mikkel Meyer Andersen, Poul Svante Eriksen & Niels Morling
+A first-year undergraduate data science course 240
+Mine Cetinkaya-Rundel
+Two-sample testing in high dimensions 241
+Nicolas Städler, Sach Mukherjee & Frank Dondelinger
+Calculation and economic evaluation of acceptance sampling plans 242
+Nikola Kasprikova & Jindrich Klufa
+Estimation of causal effects in network-dependent data 243
+Oleg Sofrygin & Mark J. van der Laan
+Implementing R in old economy companies: From proof-of-concept to
+production 244
+Oliver Bracht
+22
+Contents
+bamdit: An R Package for Bayesian Meta-Analysis of Diagnostic Test
+Data 245
+Pablo Emilio Verde
+Detection of Differential Item Functioning with difNLR function 246
+Patricia Martinkova, Adela Drabinova & Ondrej Leder
+Using R in a regulatory environment: FDA experiences. 247
+Paul H Schuette
+Visualizing multifactorial and multi-attribute effect sizes in linear
+mixed models with a view towards sensometrics. 248
+Per Bruun Brockhoff, Isabel de Sousa Amorim, Alexandra Kuznetsova, Søren
+Bech & Renato R. de Lima
+bigKRLS: Optimizing non-parametric regression in R 249
+Pete Mohanty & Robert B. Shaffer
+GNU make for reproducible data analysis using R and other statistical
+software 250
+Peter John Baker
+Rectools: An Advanced Recommender System 251
+Pooja Rajkumar & Norman Matloff
+How to use the archivist package to boost reproducibility of your
+research 252
+Przemyslaw Biecek & Marcin Kosinski
+Deep Learning for R with MXNet 253
+Tianqi Chen, Mu Li, Yutian Li, Min Lin, Naiyan Wang, Minjie Wang, Tianjun
+Xiao, Bing Xu, Chiyuan Zhang, Zheng Zhang, Qiang Kou & Tong He
+Modeling Food Policy Decision Analysis with an Interactive Bayesian
+Network in Shiny 254
+Rachel Lynne Wilkerson
+Htmlwidgets: Power of Javascript in R 255
+Ramnath Vaidyanathan, Yihui Xie, J.J. Allaire, Joe Cheng & Kenton Russell
+bayesboot: An R package for easy Bayesian bootstrapping 256
+Rasmus Bååth
+Superheat: Supervised heatmaps for visualizing complex data 257
+Rebecca Louise Barter & Bin Yu
+Reusable R for automation, small area estimation and legacy systems 258
+Rhydwyn McGuire, Helen Moore & Michael Nelson
+Run-time Testing Using assertive 259
+Richard James Cotton
+Introducing the permutations package 260
+Robin Hankin
+23
+Contents
+Revisiting the Boston data set (Harrison and Rubinfeld, 1978) 261
+Roger Bivand
+R AnalyticFlow 3: Interactive Data Analysis GUI for R 262
+Ryota Suzuki & Tatsuhiro Nagai
+mumm: An R-package for fitting multiplicative mixed models using
+the Template Model Builder (TMB) 263
+Sofie Pødenphant Jensen, Kasper Kristensen & Per Bruun Brockhoff
+Helping R Stay in the Lead by Deploying Models with PFA 264
+Stuart Bailey & Robert Grossman
+Size of Datasets for Analytics and Implications for R 265
+Szilard Pafka
+Heatmaps in R – Overview and Best Practices 266
+Tal Galili & Yoav Benjamini
+Using Jupyter notebooks with R in the classroom 267
+Tanya Tickel Schlusser
+Data Landscapes: a pragmatic and philosophical visualisation of the
+sustainable urban landscape 268
+Tatjana Kecojevic & Alan Derbyshire
+Wrapping Your R tools to Analyze National-Scale Cancer Genomics in
+the Cloud 269
+Tengfei Yin & Nan Xiao
+On the emergence of R as a platform for emergency outbreak response 270
+Thibaut Jombart, The Hackout 1,2,3 Teams & Neil Ferguson
+Differential equation-based models in R: An approach to simplicity
+and performance 271
+David Kneis & Thomas Petzoldt
+xgboost: An R package for Fast and Accurate Gradient Boosting 272
+Tong He
+Most Likely Transformations 273
+Torsten Hothorn
+Fitting Complex Bayesian Models with R-INLA and MCMC 274
+Virgilio Gómez-Rubio & Carlos Gil-Bellosta
+Interactive Terabytes with pbdR 275
+Wei-Chen Chen, Drew Schmidt & George Ostrouchov
+Advancing In-memory Analytics and Interoperability for R (and
+Python) 276
+Wes McKinney
+24
+Contents
+Colour schemes in data visualisation: Bias and Precision 277
+William K. Cornwell, Kendra Luong, Rita Sousa & Rich FitzJohn
+Profvis: Profiling tools for faster R code 278
+Winston Chang
+When will this machine fail? 279
+Xinwei Xue & James Ren
+OPERA: Online Prediction by ExpeRts Aggregation 280
+Pierre Gaillard & Yannig Goude
+Inside the Rent Zestimates 281
+Yeng Bun
+Authoring Books with R Markdown 282
+Yihui Xie
+Multiple Hurdle Tobit models in R: the mhurdle package 283
+Yves Croissant & Fabrizio Carlevaro
+High performance climate downscaling in R 284
+James Hiebert
+25

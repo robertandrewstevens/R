@@ -1,0 +1,155 @@
+---
+title: "Schlanstedt-005-2_LG.80_WW Demo"
+author: "Robert A. Stevens"
+date: "Friday, January 20, 2017"
+output: html_document
+---
+
+```{r, comment=NA, echo=FALSE, message = FALSE, fig.width = 10}
+options(width = 100)
+
+fileName <- "Schlanstedt-005-2_LG.80_WW.csv" # enter data file name
+per_conf <- 0.995 # for limiting scale on comparison scripts based on quantile
+colWidth <- 10/3 # Column width for plot grid
+colVec   <- rep(colWidth, 3) # Column vector for plot grid
+
+
+outFile <- gsub(".csv", "", fileName)
+outFile <- paste0(outFile, "_gam.csv")
+
+#cat("Data from file:", fileName, "\n")
+
+#setwd("~/")
+source('valueAdjV3.8.R')
+
+HA2a <- read.csv(outFile, header = TRUE, as.is = TRUE)
+
+HA45 <- subset(HA2a, ms %in% c(4, 5))
+
+minX <- with(HA45, min(lon, na.rm = TRUE))
+maxX <- with(HA45, max(lon, na.rm = TRUE))
+minY <- with(HA45, min(lat, na.rm = TRUE))
+maxY <- with(HA45, max(lat, na.rm = TRUE))
+
+minX <- round(minX, 4) - 0.0001
+maxX <- round(maxX, 4) + 0.0001
+minY <- round(minY, 4) - 0.0001
+maxY <- round(maxY, 4) + 0.0001
+
+map <- getMap2(HA2a)
+
+Combines <- sort(unique(HA2a$Combine))
+nCombines <- length(Combines) # number of combines
+
+# add
+# Threshing Clearance (ts), mm
+# Rotor Speed (rs), rpm
+# Vane Position (vs) - integers?
+# Cleaning Fan Speed (cfs), rpm
+# Chaffer Setting (cs), mm
+# Sieve Setting (ss), mm
+
+original <- with(HA2a, 
+                 data.frame(lon     = lon, 
+                            lat     = lat, 
+                            yield   = yield, 
+                            cm      = cm, 
+                            a       = a, 
+                            asllh   = asllh,
+                            aslrh   = aslrh,
+                            csl     = csl,
+                            csp     = csp,
+                            biom    = biom,
+                            Combine = Combine,
+                            gpssp   = gpssp,
+                            ep      = ep,
+                            fcih    = fcih,
+                            tv      = tv,
+                            rdp     = rdp,
+                            pp      = pp,
+                            hsp     = hsp,
+                            opscore = opscore,
+                            gpscore = gpscore,
+                            puscore = puscore,
+                            fescore = fescore,
+                            sld     = sld,
+                            ts      = ts,
+                            rs      = rs,
+                            vs      = vs,
+                            cfs     = cfs,
+                            cs      = cs,
+                            ss      = ss,
+                            source  = " Original"))
+
+adjusted <- with(HA2a, 
+                 data.frame(lon     = lon, 
+                            lat     = lat, 
+                            yield   = yield2, 
+                            cm      = cm2, 
+                            a       = a2, 
+                            asllh   = asllh2,
+                            aslrh   = aslrh2,
+                            csl     = csl2,
+                            csp     = csp2,
+                            biom    = biom2,
+                            Combine = Combine,
+                            gpssp   = gpssp2,
+                            ep      = ep2,
+                            fcih    = fcih2,
+                            tv      = tv2,
+                            rdp     = rdp2,
+                            pp      = pp2,
+                            hsp     = hsp2,
+                            #opscore = opscore2,
+                            #gpscore = gpscore2,
+                            #puscore = puscore2,
+                            #fescore = fescore2,
+                            opscore = opscore,
+                            gpscore = gpscore,
+                            puscore = puscore,
+                            fescore = fescore,
+                            sld     = sld2,
+                            ts      = ts,
+                            rs      = rs,
+                            vs      = vs,
+                            cfs     = cfs,
+                            cs      = cs,
+                            ss      = ss,
+                            source  = "Adjusted"))
+
+combined <- rbind(original, adjusted)
+```
+
+## Agronomic Parameters
+
+```{r, comment=NA, echo=FALSE, message = FALSE, fig.width = 10, fig.height = 3.83}
+par(mar = c(0, 0, 0, 0))
+p1 <- with(combined, plotDenC3(yield, "Yield (t/ha)"     , source, Combine))
+p2 <- with(combined, plotDenC3(a    , "Altitude (m)"     , source, Combine))
+p3 <- with(combined, plotDenC3(cm   , "Crop Moisture (%)", source, Combine))
+grid.arrange(p1, p2, p3, ncol = 3, widths = colVec)
+```
+
+```{r, comment=NA, echo=FALSE, message = FALSE, fig.width = 10, fig.height = 3.83}
+p4 <- with(combined, plotMapC4(lon, lat, yield, "Yield", source))
+p5 <- with(combined, plotMapC4(lon, lat, a    , "Alt"  , source))
+p6 <- with(combined, plotMapC4(lon, lat, cm   , "cm"   , source))
+grid.arrange(p4, p5, p6, ncol = 3, widths = colVec)
+```
+
+```{r, comment=NA, echo=FALSE, message = FALSE, fig.width = 10, fig.height = 3.33}
+if(nCombines > 1) {
+  Combines <- sort(unique(as.character(combined$Combine))) # levels of Combine
+  rng7 <- with(subset(combined, source == "Adjusted"), quantile(yield, c(1 - per_conf, per_conf), na.rm = TRUE))
+  rng8 <- with(subset(combined, source == "Adjusted"), quantile(a    , c(1 - per_conf, per_conf), na.rm = TRUE))
+  rng9 <- with(subset(combined, source == "Adjusted"), quantile(cm   , c(1 - per_conf, per_conf), na.rm = TRUE))
+  for(i in seq_along(Combines)) {
+    subsetDF <- subset(combined, Combine == Combines[i])
+    p7 <- with(subsetDF, plotMapC5(lon, lat, yield, "Yield", source, Combine, rng7[1], rng7[2]))
+    p8 <- with(subsetDF, plotMapC5(lon, lat, a    , "Alt"  , source, Combine, rng8[1], rng8[2]))
+    p9 <- with(subsetDF, plotMapC5(lon, lat, cm   , "cm"   , source, Combine, rng9[1], rng9[2]))
+    grid.arrange(p7, p8, p9, ncol = 3, widths = colVec)
+  }
+}
+```
+

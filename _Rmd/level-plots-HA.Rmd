@@ -1,0 +1,120 @@
+---
+title: "level-plots-HA"
+author: "Robert A. Stevens"
+date: "Thursday, October 01, 2015"
+output: html_document
+---
+
+Source:  http://www.wekaleamstudios.co.uk/posts/displaying-data-using-level-plots/
+
+# Displaying data using level plots
+
+```{r}
+library(geoR)
+library(lattice)
+library(ggplot2)
+library(colorRamps)  # for matlab.like(...)
+
+HA <- read.csv("field_82_3.csv", header = TRUE, as.is = TRUE)
+
+summary(HA$a)
+
+elevation.df <- data.frame(x = HA$lon,
+                           y = HA$lat, 
+                           z = HA$a)
+
+elevation.loess <- loess(z ~ x*y, data = elevation.df, degree = 2, span = 0.25)
+
+minX <- min(elevation.df$x, na.rm = TRUE)
+maxX <- max(elevation.df$x, na.rm = TRUE)
+minY <- min(elevation.df$y, na.rm = TRUE)
+maxY <- max(elevation.df$y, na.rm = TRUE)
+
+#cbind(minX, maxX, minY, maxY)
+
+steps <- 100
+x <- seq(minX, maxX, length.out = steps)
+y <- seq(minY, maxY, length.out = steps)
+
+elevation.fit <- expand.grid(list(x = x, y = y))
+z <- predict(elevation.loess, newdata = elevation.fit)
+elevation.fit$Altitude <- as.numeric(z)
+```
+
+## Base Graphics
+
+```{r}
+image(x, y, z, 
+      xlab = "Longitude", 
+      ylab = "Latitude",
+      main = "Altitude (m)")
+box()
+```
+
+## Lattice Graphics
+
+```{r}
+levelplot(Altitude ~ x*y, data = elevation.fit, 
+          xlab = "Longitude", 
+          ylab = "Latitude",
+          main = "Altitude (m)",
+          col.regions = terrain.colors(100)
+)
+```
+
+## ggplot2
+
+```{r}
+ggplot(elevation.fit, aes(x, y, fill = Altitude)) + 
+  geom_tile() +
+  xlab("Longitude") + 
+  ylab("Latitude") +
+  labs(title = "Altitude (m)") +
+  scale_fill_gradientn(colours = terrain.colors(10)) +
+  scale_x_continuous(expand = c(0,0)) +
+  scale_y_continuous(expand = c(0,0))
+
+  #geom_point(data = HA, aes(x = lon, y = lat, color = pro), size = I(1)) 
+  #scale_colour_gradientn(colours = matlab.like(64)) 
+```
+
+Source:  http://www.wekaleamstudios.co.uk/posts/creating-surface-plots/
+
+# Creating surface plots
+
+## Base Graphics
+
+```{r}
+#x <- seq(10, 300, 10)
+#y <- seq(10, 300, 10)
+#elevation.fit <- expand.grid(list(x = x, y = y))
+fun <- function(x, y) {predict(elevation.loess, newdata = elevation.fit)}
+persp(x, y, z = outer(x, y, fun), phi = 45, theta = 45,
+      xlab = "Longitude", 
+      ylab = "Latitude",
+      main = "Altitude (m)")
+```
+
+## Lattice Graphics
+
+```{r}
+#z <- predict(elevation.loess, newdata = elevation.fit)
+#elevation.fit$Altitude <- as.numeric(z)
+wireframe(Altitude ~ x*y, data = elevation.fit,
+          xlab = "Longitude", 
+          ylab = "Latitude",
+          main = "Altitude (m)",
+          drape = TRUE,
+          colorkey = TRUE, 
+          screen = list(z = -60, x = -60),
+          col.regions = terrain.colors(128),
+          zlim = c(90, 125))
+
+library(fields)
+drape.plot(x, y, z = outer(x, y, fun), col = terrain.colors(128),
+           xlab = "Longitude", 
+           ylab = "Latitude",
+           main = "Altitude (m)",
+           horizontal = FALSE,
+           zlim = c(90, 125))
+```
